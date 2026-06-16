@@ -35,8 +35,8 @@ export function connectSocket(token) {
   socket.on("disconnect", (reason) => {
     console.log("[Socket] Disconnected:", reason);
   });
-
   return socket;
+
 }
 
 export function disconnectSocket() {

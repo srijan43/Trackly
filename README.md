@@ -1,106 +1,89 @@
-# Trackly 🚀
+﻿# Trackly 🚀
 
 > Modern project management for high-performing teams.
 
-Trackly is a full-stack project management application with real-time collaboration, Kanban task boards, team chat, analytics, and role-based access control.
+Trackly is a full-stack project management platform built for collaboration, transparency, and productivity. It combines Kanban-style task boards, real-time chat, analytics, notifications, team management, and admin controls into a polished web experience.
 
 ---
 
-## ✨ Features
+## ✨ Key Features
 
-- **Dashboard** — Organisation-wide overview with metrics, progress bars, and assigned tasks
-- **Projects** — Create, manage, and track multiple projects with live progress calculation
-- **Kanban Board** — Drag-and-drop task management across To Do → In Progress → Review → Done columns
-- **Task Management** — Priority levels, due dates, assignees, status tracking, and file attachments
-- **Real-time Chat** — Per-project messaging powered by Socket.IO
-- **Team Management** — Invite members, manage roles, and view team activity
-- **Analytics** — Weekly performance charts and task distribution breakdowns
-- **Notifications** — Real-time push notifications for assignments, status changes, and invites
-- **Calendar** — Visual task deadline calendar
-- **Admin Panel** — User management and system overview (Admin role only)
-- **Dark / Light Mode** — Persisted theme preference per user
-- **Avatar Upload** — Profile photo upload and management
+- **Project dashboards** with progress tracking and activity insights
+- **Kanban task board** for drag-and-drop workflow across stages
+- **Task details** with priorities, due dates, assignees, attachments, and status updates
+- **Real-time chat** for project communication using Socket.IO
+- **Team management** with role-based access and user invitations
+- **Analytics & charts** for performance, task distribution, and progress trends
+- **Notifications** for assignments, status changes, and updates
+- **Admin panel** for user management and system oversight
+- **User profiles** with avatar upload and preference persistence
+- **Responsive UI** with light/dark theme support
 
 ---
 
-## 🛠 Tech Stack
+## 🧱 Tech Stack
 
 ### Frontend
-| Technology | Purpose |
-|---|---|
-| React 18 | UI framework |
-| Redux Toolkit | Global state management |
-| React Router v6 | Client-side routing |
-| Tailwind CSS | Utility-first styling |
-| Socket.IO Client | Real-time communication |
-| Recharts | Analytics charts |
-| @hello-pangea/dnd | Drag-and-drop Kanban |
-| date-fns | Date formatting |
-| Framer Motion | Animations |
-| Lucide React | Icons |
+- React 19
+- Vite
+- Redux Toolkit
+- React Router DOM
+- Tailwind CSS
+- Socket.IO Client
+- Recharts
+- Framer Motion
+- Axios
+- @hello-pangea/dnd
 
 ### Backend
-| Technology | Purpose |
-|---|---|
-| Node.js + Express | REST API server |
-| MongoDB + Mongoose | Database |
-| Socket.IO | WebSocket server |
-| JWT | Authentication |
-| bcryptjs | Password hashing |
-| Multer | File uploads |
-| Morgan | HTTP request logging |
+- Node.js
+- Express
+- MongoDB + Mongoose
+- Socket.IO
+- JWT authentication
+- bcrypt / bcryptjs
+- Multer
+- Cloudinary
+- Morgan
 
 ---
 
-## 📁 Project Structure
+## 📁 Repository Structure
 
 ```
 trackly/
-├── backend/
-│   ├── controllers/        # Route handler logic
-│   ├── db/                 # MongoDB connection
+├── backend/                # API server and real-time backend
+│   ├── controllers/        # Route logic
+│   ├── db/                 # MongoDB connection setup
 │   ├── models/             # Mongoose schemas
-│   ├── routes/             # Express route definitions
-│   ├── uploads/            # Uploaded user avatars & attachments
-│   ├── utils/              # Helpers & middleware
-│   ├── index.js            # Server entry point
-│   └── .env                # Backend environment variables (not committed)
+│   ├── routes/             # API routes
+│   ├── utils/              # Middleware and helpers
+│   ├── index.js            # Backend entry point
+│   └── package.json
 │
-├── frontend/
+├── frontend/               # React app
 │   ├── public/
 │   ├── src/
-│   │   ├── components/     # Reusable UI components
-│   │   ├── layouts/        # Page layout wrappers
-│   │   ├── pages/          # Route-level page components
-│   │   │   ├── auth/
-│   │   │   ├── dashboard/
-│   │   │   ├── projects/
-│   │   │   ├── tasks/
-│   │   │   ├── team/
-│   │   │   ├── calendar/
-│   │   │   ├── analytics/
-│   │   │   ├── notifications/
-│   │   │   ├── settings/
-│   │   │   ├── admin/
-│   │   │   └── utility/
-│   │   ├── store/          # Redux store & slices
-│   │   │   └── slices/
+│   │   ├── components/     # Shared UI components
+│   │   ├── layouts/        # Layout wrappers
+│   │   ├── pages/          # Page-level views
+│   │   ├── store/          # Redux store and slices
 │   │   └── utils/          # API client, socket helpers
-│   ├── index.html
+│   ├── package.json
 │   └── vite.config.js
 │
-├── .gitignore
+├── promoteAdmin.js         # Admin promotion helper script
 └── README.md
 ```
 
 ---
 
-## 🚀 Getting Started
+## 🚀 Setup Guide
 
 ### Prerequisites
 
-- **Node.js** v18+
-- **MongoDB** (local instance or [MongoDB Atlas](https://www.mongodb.com/atlas))
+- Node.js 18+
+- MongoDB (local or Atlas)
 
 ---
 
@@ -113,14 +96,14 @@ cd trackly
 
 ---
 
-### 2. Backend Setup
+### 2. Install backend dependencies
 
 ```bash
 cd backend
 npm install
 ```
 
-Create a `.env` file inside `backend/`:
+Create a `backend/.env` file with the following values:
 
 ```env
 PORT=5001
@@ -136,77 +119,99 @@ Start the backend server:
 npm run dev
 ```
 
-The backend runs at **http://localhost:5001**
+The backend will be available at `http://localhost:5001`.
 
 ---
 
-### 3. Frontend Setup
+### 3. Install frontend dependencies
 
 ```bash
-cd frontend
+cd ../frontend
 npm install
-```
-
-Start the frontend dev server:
-
-```bash
 npm run dev
 ```
 
-The frontend runs at **http://localhost:5173**
+The frontend will be available at `http://localhost:5173`.
 
-> The frontend is pre-configured to proxy `/api/v1` requests to `http://localhost:5001` via `vite.config.js`.
+> The frontend is configured to proxy API requests to the backend during development.
 
 ---
 
-### 4. Create an Admin User
+### 4. Promote an admin user
 
-After starting both servers, run the admin promotion script from the project root:
+From the project root, run:
 
 ```bash
 node promoteAdmin.js
 ```
 
-Follow the prompts to elevate an existing user to the `Admin` role.
+This script elevates an existing user to the `Admin` role.
 
 ---
 
-## 🌐 API Routes
-
-| Method | Endpoint | Description |
-|---|---|---|
-| POST | `/api/v1/auth/register` | Register a new user |
-| POST | `/api/v1/auth/login` | Login and receive JWT |
-| GET | `/api/v1/auth/me` | Get current user |
-| GET | `/api/v1/projects` | List all user projects |
-| POST | `/api/v1/projects` | Create a new project |
-| GET | `/api/v1/projects/:id` | Get project by ID |
-| PATCH | `/api/v1/projects/:id` | Update project |
-| DELETE | `/api/v1/projects/:id` | Delete project |
-| GET | `/api/v1/tasks/project/:id` | Get tasks for a project |
-| POST | `/api/v1/tasks` | Create a task |
-| PATCH | `/api/v1/tasks/:id/status` | Update task status |
-| GET | `/api/v1/notifications` | Get user notifications |
-| GET | `/api/v1/messages/:contextId` | Get chat messages |
-| POST | `/api/v1/messages` | Send a chat message |
-
----
-
-## 🔐 Environment Variables Reference
+## 🔌 Environment Variables
 
 ### Backend (`backend/.env`)
 
-| Variable | Description |
-|---|---|
-| `PORT` | Port the Express server listens on (default: `5001`) |
-| `MONGO_URI` | MongoDB connection string |
-| `JWT_SECRET` | Secret key for signing access tokens |
-| `JWT_REFRESH_SECRET` | Secret key for signing refresh tokens |
-| `CLIENT_URL` | Frontend origin for CORS (default: `http://localhost:5173`) |
+- `PORT` — Backend server port
+- `MONGO_URI` — MongoDB connection string
+- `JWT_SECRET` — Secret for signing JWT access tokens
+- `JWT_REFRESH_SECRET` — Secret for refresh tokens
+- `CLIENT_URL` — Frontend origin for CORS and redirects
+
+---
+
+## 📌 Available Scripts
+
+### Backend
+- `npm run dev` — Start the backend with nodemon
+- `npm start` — Run the backend once
+
+### Frontend
+- `npm run dev` — Start the Vite development server
+- `npm run build` — Build the production bundle
+- `npm run preview` — Preview the production build locally
+- `npm run lint` — Run ESLint checks
+
+---
+
+## 🧩 API Overview
+
+The backend exposes REST endpoints under `/api/v1` for authentication, projects, tasks, notifications, chat, and admin operations.
+
+Example routes:
+
+- `POST /api/v1/auth/register`
+- `POST /api/v1/auth/login`
+- `GET /api/v1/auth/me`
+- `GET /api/v1/projects`
+- `POST /api/v1/projects`
+- `PATCH /api/v1/projects/:id`
+- `DELETE /api/v1/projects/:id`
+- `GET /api/v1/tasks/project/:id`
+- `POST /api/v1/tasks`
+- `PATCH /api/v1/tasks/:id/status`
+- `GET /api/v1/notifications`
+- `GET /api/v1/messages/:contextId`
+- `POST /api/v1/messages`
+
+---
+
+## 💡 Notes
+
+- Use strong, unique values for JWT secrets.
+- Keep `backend/.env` out of version control.
+- Ensure MongoDB is running before starting the backend.
+- If using MongoDB Atlas, update `MONGO_URI` accordingly.
+
+---
+
+## 📣 Contribution
+
+Contributions are welcome! Submit issues or pull requests to improve functionality, address bugs, or enhance the UI.
 
 ---
 
 ## 📄 License
 
-MIT © 2026 Trackly Inc.
-"# Trackly" 
+This project uses the `ISC` license unless otherwise specified in package metadata.
