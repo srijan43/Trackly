@@ -11,7 +11,7 @@ import ProjectTasks from '../../components/ProjectTasks';
 import ProjectBoard from '../../components/ProjectBoard';
 import AddTaskModal from '../../components/AddTaskModal';
 import {
-  Plus, Share2, ChevronLeft, Layout,
+  Plus, ChevronLeft, Layout,
   CheckCircle2, Users2, TrendingUp, Paperclip,
   MessageCircle, ChevronDown, CheckCheck, Pause, Clock, AlertTriangle, Flame
 } from 'lucide-react';
@@ -150,10 +150,6 @@ const ProjectDashboard = () => {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <Button variant="secondary" size="md" className="rounded-2xl">
-                <Share2 size={18} className="mr-2" />
-                Share
-              </Button>
               <Button variant="primary" size="md" className="rounded-2xl shadow-lg shadow-indigo-100" onClick={() => setIsAddModalOpen(true)}>
                 <Plus size={18} className="mr-2" />
                 New Task

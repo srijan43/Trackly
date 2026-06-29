@@ -12,7 +12,6 @@ import {
   Users,
   Search,
   UserPlus,
-  MoreVertical,
   Mail,
   Shield,
   Clock,
@@ -129,7 +128,6 @@ const TeamManagement = () => {
                       <tr className="bg-slate-50/50 border-b border-slate-100">
                         <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Collaborator</th>
                         <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Role</th>
-                        <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Status</th>
                         <th className="px-8 py-6 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]"></th>
                       </tr>
                     </thead>
@@ -152,12 +150,6 @@ const TeamManagement = () => {
                               {member.role || 'Member'}
                             </span>
                           </td>
-                          <td className="px-8 py-6">
-                            <div className="flex items-center gap-2">
-                              <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]" />
-                              <span className="text-[11px] font-black text-slate-600 uppercase tracking-[0.05em]">Online</span>
-                            </div>
-                          </td>
                           <td className="px-8 py-6 text-right">
                             <div className="flex justify-end gap-2">
                               {currentUser?.role === 'Admin' && (
@@ -169,9 +161,6 @@ const TeamManagement = () => {
                                   ✨ AI Report
                                 </button>
                               )}
-                              <button className="p-2.5 text-slate-300 hover:text-indigo-600 hover:bg-white rounded-xl transition-all shadow-sm border border-transparent hover:border-indigo-100">
-                                <MoreVertical size={18} />
-                              </button>
                             </div>
                           </td>
                         </tr>
@@ -189,7 +178,6 @@ const TeamManagement = () => {
                   <p className="text-indigo-100/80 text-sm font-medium leading-relaxed mb-8">
                     Control permissions at the project level to maintain data integrity.
                   </p>
-                  <Button className="bg-white text-indigo-600 hover:bg-indigo-50 py-4 w-full rounded-2xl font-black uppercase tracking-widest text-xs">Manage Access</Button>
                 </div>
 
                 <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">

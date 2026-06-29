@@ -12,7 +12,6 @@ import {
   Clock,
   AlertCircle,
   Layers,
-  ArrowUpRight,
   Plus
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
@@ -49,10 +48,6 @@ const GlobalDashboard = () => {
             <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">Organization Overview</h1>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="secondary">
-              <ArrowUpRight size={18} className="mr-2" />
-              Exports
-            </Button>
             <Button variant="primary" onClick={() => setIsCreateModalOpen(true)}>
               <Plus size={18} className="mr-2" />
               Create Project
@@ -96,7 +91,6 @@ const GlobalDashboard = () => {
                   </div>
                 )}
               </div>
-              <Button variant="ghost" className="w-full mt-6 text-indigo-600 dark:text-indigo-400 py-3">View All My Tasks</Button>
             </div>
           </div>
         </div>

@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, Link } from 'react-router-dom';
-import { register, clearError } from '../../store/slices/authSlice';
+import { register } from '../../store/slices/authSlice';
 import AuthLayout from '../../layouts/AuthLayout';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
-import { Mail, Lock, User, Github, Chrome, CheckCircle } from 'lucide-react';
+import { CheckCircle } from 'lucide-react';
 
 const Register = () => {
   const dispatch = useDispatch();
@@ -90,26 +90,6 @@ const Register = () => {
         >
           Create Account
         </Button>
-
-        <div className="relative my-6">
-          <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-slate-100"></div>
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-white px-4 text-slate-400 font-bold tracking-widest">Or sign up with</span>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-2 gap-4">
-          <Button variant="secondary" className="w-full py-3">
-            <Chrome size={18} className="mr-2" />
-            Google
-          </Button>
-          <Button variant="secondary" className="w-full py-3">
-            <Github size={18} className="mr-2" />
-            Github
-          </Button>
-        </div>
 
         <p className="text-center text-sm font-medium text-slate-500 pt-4">
           Already have an account?{' '}

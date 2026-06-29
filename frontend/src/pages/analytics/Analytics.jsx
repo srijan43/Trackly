@@ -3,19 +3,15 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchAnalytics } from '../../store/slices/analyticsSlice';
 import MainLayout from '../../layouts/MainLayout';
 import {
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  LineChart, Line, AreaChart, Area, PieChart, Pie, Cell
+  XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
+  AreaChart, Area, PieChart, Pie, Cell
 } from 'recharts';
 import {
   TrendingUp,
   Users,
   CheckCircle2,
   Clock,
-  Download,
-  Calendar,
-  Filter
 } from 'lucide-react';
-import Button from '../../components/ui/Button';
 
 const COLORS = ['#4f46e5', '#10b981', '#f59e0b', '#ef4444'];
 
@@ -51,16 +47,6 @@ const Analytics = () => {
           <div>
             <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">Analytics & Reports</h1>
             <p className="text-slate-400 font-medium">Measure productivity and project performance</p>
-          </div>
-          <div className="flex items-center gap-3">
-            <Button variant="secondary">
-              <Calendar size={18} className="mr-2" />
-              Last 7 Days
-            </Button>
-            <Button variant="primary">
-              <Download size={18} className="mr-2" />
-              Export Data
-            </Button>
           </div>
         </div>
 

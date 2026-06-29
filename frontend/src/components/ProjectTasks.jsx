@@ -3,8 +3,6 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchTasks, selectTask, clearSelectedTask } from '../store/slices/taskSlice';
 import {
   Search,
-  Filter,
-  MoreVertical,
   Clock,
   CheckCircle2,
   Plus,
@@ -69,10 +67,6 @@ const ProjectTasks = ({ projectId }) => {
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
-          <Button variant="secondary" size="md" className="rounded-2xl">
-            <Filter size={18} className="mr-2" />
-            Advanced Filter
-          </Button>
         </div>
         <Button variant="primary" size="md" className="rounded-2xl shadow-lg shadow-indigo-100" onClick={() => setIsAddModalOpen(true)}>
           <Plus size={18} className="mr-2" />
@@ -90,17 +84,16 @@ const ProjectTasks = ({ projectId }) => {
                 <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Assignee</th>
                 <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Priority</th>
                 <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Due Date</th>
-                <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest w-10"></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-50">
               {loading && filteredTasks.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="px-6 py-20 text-center text-slate-400 font-medium">Loading project tasks...</td>
+                  <td colSpan="5" className="px-6 py-20 text-center text-slate-400 font-medium">Loading project tasks...</td>
                 </tr>
               ) : filteredTasks.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="px-6 py-20 text-center">
+                  <td colSpan="5" className="px-6 py-20 text-center">
                     <div className="flex flex-col items-center gap-2">
                       <p className="text-slate-400 font-medium">No tasks found for this project</p>
                       <Button variant="ghost" size="sm" onClick={() => setIsAddModalOpen(true)}>Create your first task</Button>
@@ -143,11 +136,6 @@ const ProjectTasks = ({ projectId }) => {
                         <Clock size={14} />
                         {task.dueDate ? new Date(task.dueDate).toLocaleDateString() : 'Set Date'}
                       </div>
-                    </td>
-                    <td className="px-6 py-4">
-                      <button className="p-1.5 text-slate-300 hover:text-slate-600 hover:bg-white rounded-lg transition-all opacity-0 group-hover:opacity-100">
-                        <MoreVertical size={16} />
-                      </button>
                     </td>
                   </tr>
                 ))

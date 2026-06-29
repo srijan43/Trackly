@@ -9,7 +9,6 @@ import {
   List as ListIcon,
   Search,
   Plus,
-  MoreVertical,
   Calendar,
   Layers
 } from 'lucide-react';
@@ -34,9 +33,6 @@ const ProjectCard = ({ project, viewType }) => {
           <div className="w-12 h-12 bg-slate-50 rounded-2xl flex items-center justify-center text-indigo-600 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300">
             <Layers size={24} />
           </div>
-          <button className="p-2 text-slate-300 hover:text-slate-600 hover:bg-slate-50 rounded-xl transition-all" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-            <MoreVertical size={18} />
-          </button>
         </div>
 
         <h3 className="text-lg font-bold text-slate-900 mb-2 truncate">{project.name}</h3>
@@ -97,9 +93,6 @@ const ProjectCard = ({ project, viewType }) => {
       <span className={`w-24 text-center px-2 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider ${statusColors[project.status] || statusColors.Active}`}>
         {project.status || 'Active'}
       </span>
-      <button className="p-2 text-slate-300 hover:text-slate-600 rounded-xl" onClick={(e) => { e.preventDefault(); e.stopPropagation(); }}>
-        <MoreVertical size={18} />
-      </button>
     </Link>
   );
 };

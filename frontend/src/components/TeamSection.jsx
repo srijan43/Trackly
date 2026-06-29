@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MoreVertical, Mail, UserPlus, Trash2 } from 'lucide-react';
+import { UserPlus, Trash2 } from 'lucide-react';
 import { useDispatch } from 'react-redux';
 import { removeMemberFromProjectAsync } from '../store/slices/teamSlice';
 import InviteModal from './InviteModal';
@@ -24,9 +24,6 @@ const TeamSection = ({ projectId, members: projectMembers = [] }) => {
             {projectMembers.length} {projectMembers.length === 1 ? 'Collaborator' : 'Collaborators'}
           </p>
         </div>
-        <button className="w-10 h-10 bg-slate-50 text-slate-400 rounded-2xl flex items-center justify-center hover:bg-slate-100 hover:text-slate-600 transition-all">
-          <MoreVertical size={20} />
-        </button>
       </div>
 
       <div className="space-y-6 flex-1 overflow-y-auto custom-scrollbar pr-2">
@@ -53,12 +50,6 @@ const TeamSection = ({ projectId, members: projectMembers = [] }) => {
               </div>
             </div>
             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all scale-90 group-hover:scale-100">
-              <button
-                className="p-2 text-slate-300 hover:text-indigo-600 hover:bg-indigo-50 rounded-xl transition-all"
-                title="Send Message"
-              >
-                <Mail size={16} />
-              </button>
               <button
                 className="p-2 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all"
                 title="Remove Member"

@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  X, Clock, Trash2, Paperclip,
+  X, Clock, Paperclip,
   User, Flag, Calendar as CalendarIcon, Layers, MessageCircle,
   ChevronDown, CheckCheck, Circle, RotateCcw, Eye
 } from 'lucide-react';
@@ -100,9 +100,6 @@ const TaskDetailDrawer = ({ task, isOpen, onClose }) => {
                 <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Task Details</span>
               </div>
               <div className="flex items-center gap-2">
-                <button className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-colors">
-                  <Trash2 size={18} />
-                </button>
                 <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
                   <X size={20} />
                 </button>

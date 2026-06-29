@@ -1,13 +1,11 @@
 import React, { useState } from 'react';
-import { X, Mail, Shield, AlertCircle, Search, CheckCircle2, UserPlus, Loader } from 'lucide-react';
+import { X, Mail, AlertCircle, Search, CheckCircle2, UserPlus, Loader } from 'lucide-react';
 import { useDispatch } from 'react-redux';
 import { inviteMemberAsync, addMemberToProjectAsync, fetchMembers } from '../store/slices/teamSlice';
 import Button from './ui/Button';
 import { useSelector } from 'react-redux';
 import { useEffect } from 'react';
 import API from '../utils/api';
-
-const roles = ['Project Manager', 'Senior Designer', 'Frontend Lead', 'UX Researcher', 'Backend Developer', 'QA Engineer', 'Product Owner'];
 
 const InviteModal = ({ isOpen, onClose, projectId }) => {
   const dispatch = useDispatch();
@@ -18,7 +16,6 @@ const InviteModal = ({ isOpen, onClose, projectId }) => {
   const [emailSearchLoading, setEmailSearchLoading] = useState(false);
   const [emailSearchError, setEmailSearchError] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-  const [role, setRole] = useState(roles[0]);
 
   useEffect(() => {
     if (isOpen) {
@@ -182,26 +179,6 @@ const InviteModal = ({ isOpen, onClose, projectId }) => {
                   </div>
                 </div>
               )}
-            </div>
-
-            {/* Role selector */}
-            <div className="space-y-2">
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">Assign Role</label>
-              <div className="relative">
-                <Shield className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 pointer-events-none" size={18} />
-                <select
-                  className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border-2 border-slate-50 rounded-2xl text-sm font-bold text-slate-700 appearance-none focus:bg-white focus:border-indigo-100 outline-none transition-all cursor-pointer"
-                  value={role}
-                  onChange={(e) => setRole(e.target.value)}
-                >
-                  {roles.map((r) => (
-                    <option key={r} value={r}>{r}</option>
-                  ))}
-                </select>
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none text-slate-400">
-                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.5 4.5L6 8L9.5 4.5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                </div>
-              </div>
             </div>
 
             <div className="pt-4 flex items-center gap-4">

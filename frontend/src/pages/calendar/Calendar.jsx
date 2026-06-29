@@ -1,15 +1,10 @@
 import React, { useState } from 'react';
 import MainLayout from '../../layouts/MainLayout';
-import Button from '../../components/ui/Button';
 import {
   ChevronLeft,
   ChevronRight,
   Clock,
-  Plus,
-  ArrowUpRight,
   CheckCircle2,
-  AlertCircle,
-  Circle
 } from 'lucide-react';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchAssignedTasks } from '../../store/slices/taskSlice';
@@ -113,16 +108,6 @@ const CalendarPage = () => {
             <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">Project Calendar</h1>
             <p className="text-slate-400 dark:text-slate-500 font-medium">Track your deadlines and team milestones</p>
           </div>
-          <div className="flex items-center gap-3">
-            <Button variant="secondary" size="md">
-              <ArrowUpRight size={18} className="mr-2" />
-              Schedule
-            </Button>
-            <Button variant="primary" size="md">
-              <Plus size={18} className="mr-2" />
-              Add Milestone
-            </Button>
-          </div>
         </div>
 
         <div className="bg-white dark:bg-slate-900 rounded-[3rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col flex-1 transition-colors">
@@ -187,11 +172,6 @@ const CalendarPage = () => {
                             <p className="text-[8px] font-bold opacity-70 truncate">{ev.project?.name || 'Task'}</p>
                           </div>
                         ))}
-                        {item.current && (
-                          <button className="w-full py-2 border-2 border-dashed border-slate-100 dark:border-slate-700 rounded-xl flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-300 dark:text-slate-600">
-                            <Plus size={14} />
-                          </button>
-                        )}
                       </div>
                     </div>
                   );

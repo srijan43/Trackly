@@ -8,7 +8,6 @@ import {
   Users,
   FileText,
   Settings,
-  MoreVertical,
   Search,
   CheckCircle,
   AlertTriangle,
@@ -101,7 +100,7 @@ const AdminPanel = () => {
             { label: 'Total Users', value: stats.totalUsers, icon: Users, color: 'text-indigo-600 dark:text-indigo-400', bg: 'bg-indigo-50 dark:bg-indigo-950/40' },
             { label: 'Total Projects', value: stats.totalProjects, icon: Briefcase, color: 'text-purple-600 dark:text-purple-400', bg: 'bg-purple-50 dark:bg-purple-950/40' },
             { label: 'Active Projects', value: stats.activeProjects, icon: Activity, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-950/40' },
-            { label: 'System Health', value: 'Healthy', icon: CheckCircle, color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-950/40' },
+            { label: 'Total Tasks', value: stats.totalTasks, icon: CheckCircle, color: 'text-blue-600 dark:text-blue-400', bg: 'bg-blue-50 dark:bg-blue-950/40' },
           ].map((stat, i) => (
             <div key={i} className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-sm flex items-center gap-5 transition-all hover:scale-[1.02] hover:shadow-md">
               <div className={`w-12 h-12 ${stat.bg} ${stat.color} rounded-2xl flex items-center justify-center`}>
@@ -151,7 +150,6 @@ const AdminPanel = () => {
                     <th className="px-8 py-5 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">User Profile</th>
                     <th className="px-8 py-5 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Role</th>
                     <th className="px-8 py-5 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Date Joined</th>
-                    <th className="px-8 py-5 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50 dark:divide-slate-800">
@@ -191,11 +189,6 @@ const AdminPanel = () => {
                         <span className="text-xs font-medium text-slate-400 dark:text-slate-500">
                           {new Date(user.createdAt).toLocaleDateString()}
                         </span>
-                      </td>
-                      <td className="px-8 py-5 text-right">
-                        <button className="p-2 text-slate-300 dark:text-slate-600 hover:text-indigo-600 dark:hover:text-indigo-400 rounded-xl transition-colors">
-                          <MoreVertical size={18} />
-                        </button>
                       </td>
                     </tr>
                   ))}

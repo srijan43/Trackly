@@ -6,10 +6,7 @@ import {
   UserPlus,
   CheckCircle2,
   Clock,
-  MoreVertical,
   Check,
-  Search,
-  Filter
 } from 'lucide-react';
 import Button from '../../components/ui/Button';
 import { useDispatch, useSelector } from 'react-redux';
@@ -130,22 +127,12 @@ const Notifications = () => {
                       </span>
                     </div>
                   </div>
-                  <button className="p-2 text-slate-200 hover:text-slate-400 group-hover:text-slate-300 transition-all rounded-xl">
-                    <MoreVertical size={18} />
-                  </button>
                 </div>
               );
             })
           )}
         </div>
 
-        <Button
-          variant="ghost"
-          className="w-full text-slate-400 font-black py-4"
-          onClick={() => console.log('Load older notifications')}
-        >
-          Load Older Notifications
-        </Button>
       </div>
     </MainLayout>
   );

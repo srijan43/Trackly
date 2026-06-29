@@ -1,5 +1,5 @@
 import React from 'react';
-import { Search, Filter, ArrowUpDown, Plus } from 'lucide-react';
+import { Search, Plus } from 'lucide-react';
 
 const TaskToolbar = ({ onSearch, onFilter, onSort, onAddTaskClick, showAddButton = true }) => {
   return (
@@ -15,16 +15,6 @@ const TaskToolbar = ({ onSearch, onFilter, onSort, onAddTaskClick, showAddButton
           />
         </div>
 
-        <div className="flex items-center gap-2">
-          <button className="flex items-center gap-2 px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
-            <Filter size={16} />
-            <span>Filters</span>
-          </button>
-          <button className="flex items-center gap-2 px-3 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
-            <ArrowUpDown size={16} />
-            <span>Sort</span>
-          </button>
-        </div>
       </div>
 
       <div className="flex items-center gap-3">

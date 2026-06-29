@@ -1,4 +1,6 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { fetchAnalytics } from '../store/slices/analyticsSlice';
 import Sidebar from './Sidebar';
 import Navbar from './Navbar';
 import ProjectOverview from './ProjectOverview';
@@ -14,11 +16,18 @@ import {
 } from 'lucide-react';
 
 const Dashboard = () => {
+  const dispatch = useDispatch();
+  const { metrics: analyticsMetrics } = useSelector((state) => state.analytics);
+
+  useEffect(() => {
+    dispatch(fetchAnalytics());
+  }, [dispatch]);
+
   const metrics = [
-    { title: 'Total Tasks', value: '124', icon: Layers, color: 'bg-indigo-500', trend: 'up', trendValue: '12' },
-    { title: 'Completed', value: '86', icon: CheckSquare, color: 'bg-emerald-500', trend: 'up', trendValue: '8' },
-    { title: 'Pending', value: '32', icon: Clock, color: 'bg-amber-500', trend: 'down', trendValue: '3' },
-    { title: 'Overdue', value: '6', icon: AlertCircle, color: 'bg-rose-500', trend: 'up', trendValue: '5' },
+    { title: 'Total Projects', value: analyticsMetrics.totalProjects?.toString() || '0', icon: Layers, color: 'bg-indigo-500', trendValue: '0' },
+    { title: 'Active Projects', value: analyticsMetrics.activeProjects?.toString() || '0', icon: CheckSquare, color: 'bg-emerald-500', trendValue: '0' },
+    { title: 'Recent Deadlines', value: analyticsMetrics.recentDeadlines?.toString() || '0', icon: Clock, color: 'bg-amber-500', trendValue: '0' },
+    { title: 'Issues', value: analyticsMetrics.issues?.toString() || '0', icon: AlertCircle, color: 'bg-rose-500', trendValue: '0' },
   ];
 
   return (
@@ -32,12 +41,6 @@ const Dashboard = () => {
             <div>
               <p className="text-indigo-600 font-bold uppercase tracking-[0.2em] text-[10px] mb-2">Workspace / Overview</p>
               <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Project Dashboard</h1>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="text-sm font-medium text-slate-500 bg-white px-4 py-2 rounded-xl shadow-sm border border-slate-100 flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-emerald-500"></div>
-                Updated 1 hour ago
-              </span>
             </div>
           </div>
 

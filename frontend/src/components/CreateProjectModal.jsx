@@ -145,7 +145,7 @@ const CreateProjectModal = ({ isOpen, onClose }) => {
                 type="text"
                 required
                 autoFocus
-                placeholder="e.g., Q3 Marketing Campaign"
+                placeholder="Project name"
                 className="w-full pl-12 pr-4 py-4 bg-slate-50 border-2 border-slate-100 rounded-2xl text-slate-900 font-bold placeholder:text-slate-300 focus:bg-white focus:border-indigo-300 focus:ring-4 focus:ring-indigo-500/10 outline-none transition-all"
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}

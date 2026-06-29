@@ -1,7 +1,6 @@
 import { useSelector, useDispatch } from 'react-redux';
 import { Droppable, Draggable } from '@hello-pangea/dnd';
 import TaskCard from './TaskCard';
-import { MoreHorizontal } from 'lucide-react';
 import { selectTask } from '../store/slices/taskSlice';
 
 const PRIORITY_WEIGHT = { High: 0, Medium: 1, Low: 2 };
@@ -53,9 +52,6 @@ const TaskColumn = ({ column }) => {
             {tasks.length}
           </span>
         </div>
-        <button className="p-1.5 text-slate-300 hover:text-slate-500 hover:bg-white/80 rounded-lg transition-colors">
-          <MoreHorizontal size={16} />
-        </button>
       </div>
 
       {/* Sorted task list */}
