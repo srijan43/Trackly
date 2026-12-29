@@ -1,39 +1,35 @@
 import React from 'react';
 import { useSelector } from 'react-redux';
+import { Link } from 'react-router-dom';
+import { Bell } from 'lucide-react';
+import { format } from 'date-fns';
 import ThemeToggle from './ThemeToggle';
+import Avatar from './ui/Avatar';
 
 const Navbar = () => {
   const { user } = useSelector((state) => state.auth);
-
-  const getInitials = (username) => {
-    if (!username) return '??';
-    return username.split(' ').map(n => n[0]).join('').toUpperCase();
-  };
+  const { unreadCount } = useSelector((state) => state.notifications);
 
   return (
-    <header className="h-20 bg-white/70 dark:bg-slate-900/70 backdrop-blur-xl border-b border-slate-100 dark:border-slate-800 sticky top-0 z-40 px-8 flex items-center justify-between transition-colors">
-      <div className="flex-1" />
+    <header className="h-14 sticky top-0 z-40 px-8 flex items-center justify-between bg-canvas border-b border-line">
+      <time className="text-sm text-ink-2" dateTime={format(new Date(), 'yyyy-MM-dd')}>
+        {format(new Date(), 'EEEE, d MMMM')}
+      </time>
 
-      <div className="flex items-center gap-4">
-        <div className="flex items-center gap-1 bg-slate-100/50 dark:bg-slate-800/50 p-1.5 rounded-2xl border border-slate-50 dark:border-slate-700">
-          <ThemeToggle />
-        </div>
-
-        <div className="mx-2 w-px h-8 bg-slate-100 hidden sm:block"></div>
-
-        <div className="flex items-center gap-3 pl-2">
-          <div className="text-right hidden lg:block">
-            <p className="text-xs font-black text-slate-900 dark:text-slate-100 leading-none">{user?.username || 'Guest'}</p>
-            <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-1 uppercase tracking-tighter font-bold">{user?.role || 'User'}</p>
-          </div>
-          <div className="w-10 h-10 rounded-2xl bg-white border-2 border-slate-100 p-0.5 shadow-sm">
-            <div className="w-full h-full rounded-[0.85rem] bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-black text-xs overflow-hidden">
-              {user?.avatar
-                ? <img src={user.avatar} alt="avatar" className="w-full h-full object-cover" />
-                : getInitials(user?.username)}
-            </div>
-          </div>
-        </div>
+      <div className="flex items-center gap-1">
+        <ThemeToggle />
+        <Link
+          to="/notifications"
+          aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+          className="relative p-2 text-ink-2 hover:text-ink hover:bg-raised rounded-lg transition-colors"
+        >
+          <Bell size={18} strokeWidth={1.75} />
+          {unreadCount > 0 && <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-garnet ring-2 ring-canvas" />}
+        </Link>
+        <Link to="/settings" className="ml-2 flex items-center gap-2.5 rounded-lg py-1 pl-1 pr-2 hover:bg-raised transition-colors">
+          <Avatar name={user?.username} src={user?.avatar} />
+          <span className="hidden lg:block text-sm font-medium text-ink">{user?.username || 'Guest'}</span>
+        </Link>
       </div>
     </header>
   );

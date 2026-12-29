@@ -24,14 +24,14 @@ const Dashboard = () => {
   }, [dispatch]);
 
   const metrics = [
-    { title: 'Total Projects', value: analyticsMetrics.totalProjects?.toString() || '0', icon: Layers, color: 'bg-indigo-500', trendValue: '0' },
-    { title: 'Active Projects', value: analyticsMetrics.activeProjects?.toString() || '0', icon: CheckSquare, color: 'bg-emerald-500', trendValue: '0' },
-    { title: 'Recent Deadlines', value: analyticsMetrics.recentDeadlines?.toString() || '0', icon: Clock, color: 'bg-amber-500', trendValue: '0' },
-    { title: 'Issues', value: analyticsMetrics.issues?.toString() || '0', icon: AlertCircle, color: 'bg-rose-500', trendValue: '0' },
+    { title: 'Total Projects', value: analyticsMetrics.totalProjects?.toString() || '0', icon: Layers, color: 'bg-action', trendValue: '0' },
+    { title: 'Active Projects', value: analyticsMetrics.activeProjects?.toString() || '0', icon: CheckSquare, color: 'bg-lagoon', trendValue: '0' },
+    { title: 'Recent Deadlines', value: analyticsMetrics.recentDeadlines?.toString() || '0', icon: Clock, color: 'bg-marigold', trendValue: '0' },
+    { title: 'Issues', value: analyticsMetrics.issues?.toString() || '0', icon: AlertCircle, color: 'bg-garnet', trendValue: '0' },
   ];
 
   return (
-    <div className="flex bg-slate-50 min-h-screen text-slate-900 font-sans">
+    <div className="flex bg-canvas min-h-screen text-ink font-sans">
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <Navbar />
@@ -39,8 +39,8 @@ const Dashboard = () => {
           {/* Header Section */}
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <p className="text-indigo-600 font-bold uppercase tracking-[0.2em] text-[10px] mb-2">Workspace / Overview</p>
-              <h1 className="text-3xl font-bold text-slate-900 tracking-tight">Project Dashboard</h1>
+              <p className="text-lagoon-ink font-medium text-xs mb-2">Workspace / Overview</p>
+              <h1 className="text-3xl font-medium text-ink">Project Dashboard</h1>
             </div>
           </div>
 

@@ -1,11 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { motion, AnimatePresence } from 'framer-motion';
-import {
-  X, Clock, Paperclip,
-  User, Flag, Calendar as CalendarIcon, Layers, MessageCircle,
-  ChevronDown, CheckCheck, Circle, RotateCcw, Eye
-} from 'lucide-react';
+import { X, ChevronDown, Check } from 'lucide-react';
 import AttachmentsPanel from './AttachmentsPanel';
 import ChatBox from './ChatBox';
 import {
@@ -15,13 +11,8 @@ import {
   markTaskAttachmentViewed,
 } from '../store/slices/attachmentSlice';
 import { updateTaskStatusAsync } from '../store/slices/taskSlice';
-
-const TASK_STATUSES = [
-  { label: 'To Do',       columnId: 'todo',       status: 'To Do',       dot: 'bg-slate-400',   icon: Circle,     colors: 'bg-slate-50 text-slate-600 border-slate-200' },
-  { label: 'In Progress', columnId: 'inprogress', status: 'In Progress', dot: 'bg-blue-500',    icon: RotateCcw,  colors: 'bg-blue-50 text-blue-600 border-blue-200' },
-  { label: 'Review',      columnId: 'review',     status: 'Review',      dot: 'bg-amber-400',   icon: Eye,        colors: 'bg-amber-50 text-amber-600 border-amber-200' },
-  { label: 'Done',        columnId: 'done',       status: 'Done',        dot: 'bg-emerald-500', icon: CheckCheck, colors: 'bg-emerald-50 text-emerald-600 border-emerald-200' },
-];
+import { STAGES, getStage } from '../utils/stages';
+import Avatar from './ui/Avatar';
 
 const TaskDetailDrawer = ({ task, isOpen, onClose }) => {
   const dispatch = useDispatch();
@@ -51,26 +42,24 @@ const TaskDetailDrawer = ({ task, isOpen, onClose }) => {
   const taskId = task._id || task.id;
   const taskAttachments = byTask[taskId] || [];
 
-  const getInitials = (name) => {
-    if (!name) return '??';
-    return name.split(' ').map(n => n[0]).join('').toUpperCase();
-  };
-
-  const priorityColors = {
-    High:   'text-rose-600 bg-rose-50 border-rose-200',
-    Medium: 'text-amber-600 bg-amber-50 border-amber-200',
-    Low:    'text-emerald-600 bg-emerald-50 border-emerald-200',
-  };
-
   // Normalize assignees (populated objects vs raw IDs)
   const assignees = (task.assignees || []).filter(Boolean).map((a) =>
     typeof a === 'object' ? a : { _id: a, username: '?' }
   );
-  const primaryAssignee = assignees[0] || { username: 'Unassigned' };
 
   const formattedDate = task.dueDate ? new Date(task.dueDate).toLocaleDateString('en-GB', {
     day: 'numeric', month: 'short', year: 'numeric',
-  }) : 'No date set';
+  }) : 'No due date';
+
+  const currentStage = getStage(task.columnId);
+
+  const handleStatusChange = async (stage) => {
+    setStatusOpen(false);
+    if (stage.id === currentStage.id) return;
+    setUpdatingStatus(true);
+    await dispatch(updateTaskStatusAsync({ taskId, status: stage.status, columnId: stage.id }));
+    setUpdatingStatus(false);
+  };
 
   return (
     <AnimatePresence>
@@ -82,7 +71,7 @@ const TaskDetailDrawer = ({ task, isOpen, onClose }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 bg-slate-900/40 backdrop-blur-[2px] z-[60]"
+            className="fixed inset-0 bg-black/40 z-[60]"
           />
 
           {/* Drawer */}
@@ -90,108 +79,40 @@ const TaskDetailDrawer = ({ task, isOpen, onClose }) => {
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-            className="fixed top-0 right-0 h-full w-full max-w-xl bg-white shadow-2xl z-[70] flex flex-col"
+            transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed top-0 right-0 h-full w-full max-w-xl bg-surface shadow-float z-[70] flex flex-col"
           >
             {/* ── Header ──────────────────────────────────────────────── */}
-            <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 flex-shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="h-2 w-2 rounded-full bg-indigo-600" />
-                <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Task Details</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <button onClick={onClose} className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-xl transition-colors">
-                  <X size={20} />
+            <div className={`h-1.5 flex-shrink-0 ${currentStage.mark}`} />
+            <div className="flex-shrink-0 px-6 pt-5">
+              <div className="flex items-start justify-between gap-4">
+                <div className="min-w-0">
+                  {task.project?.name && <p className="mb-1 truncate text-sm text-ink-3">{task.project.name}</p>}
+                  <h2 className="text-2xl font-medium leading-tight text-ink">{task.title}</h2>
+                </div>
+                <button
+                  onClick={onClose}
+                  aria-label="Close"
+                  className="-mr-2 rounded-lg p-2 text-ink-3 transition-colors hover:bg-raised hover:text-ink"
+                >
+                  <X size={18} />
                 </button>
               </div>
-            </div>
-
-            {/* ── Title + section toggle ───────────────────────────────── */}
-            <div className="px-6 pt-6 pb-0 flex-shrink-0">
-              <div className="flex items-center gap-2 mb-3 flex-wrap">
-                <span className={`px-3 py-1 text-[10px] font-black uppercase tracking-wider rounded-full border ${priorityColors[task.priority] || priorityColors.Medium}`}>
-                  {task.priority}
-                </span>
-
-                {/* ── Status dropdown ─────────────────────────────── */}
-                <div ref={statusRef} className="relative">
-                  {(() => {
-                    const current = TASK_STATUSES.find(s => s.columnId === (task.columnId || 'todo')) || TASK_STATUSES[0];
-                    const CurIcon = current.icon;
-                    return (
-                      <>
-                        <button
-                          onClick={() => setStatusOpen(o => !o)}
-                          disabled={updatingStatus}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-[10px] font-black uppercase tracking-wider transition-all hover:shadow-sm disabled:opacity-60 ${current.colors}`}
-                        >
-                          <div className={`w-1.5 h-1.5 rounded-full ${current.dot} ${updatingStatus ? 'animate-pulse' : ''}`} />
-                          <CurIcon size={9} strokeWidth={2.5} />
-                          {updatingStatus ? 'Saving…' : current.label}
-                          <ChevronDown size={9} className={`transition-transform ${statusOpen ? 'rotate-180' : ''}`} />
-                        </button>
-                        {statusOpen && (
-                          <div className="absolute top-full mt-2 left-0 z-50 bg-white border border-slate-100 rounded-2xl shadow-xl shadow-slate-200/80 overflow-hidden min-w-[170px]">
-                            {TASK_STATUSES.map((s) => {
-                              const SIcon = s.icon;
-                              const isCurrent = s.columnId === (task.columnId || 'todo');
-                              return (
-                                <button
-                                  key={s.columnId}
-                                  onClick={async () => {
-                                    setStatusOpen(false);
-                                    if (isCurrent) return;
-                                    setUpdatingStatus(true);
-                                    await dispatch(updateTaskStatusAsync({
-                                      taskId:   task._id || task.id,
-                                      status:   s.status,
-                                      columnId: s.columnId,
-                                    }));
-                                    setUpdatingStatus(false);
-                                  }}
-                                  className={`w-full flex items-center gap-2.5 px-4 py-2.5 text-sm font-bold text-left transition-colors hover:bg-slate-50 ${isCurrent ? 'text-indigo-600 bg-indigo-50/40' : 'text-slate-700'}`}
-                                >
-                                  <div className={`w-2 h-2 rounded-full ${s.dot}`} />
-                                  <SIcon size={13} />
-                                  {s.label}
-                                  {isCurrent && <CheckCheck size={13} className="ml-auto text-indigo-400" />}
-                                </button>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </>
-                    );
-                  })()}
-                </div>
-
-                {task.project?.name && (
-                  <div className="flex items-center gap-1 px-2 py-1 bg-slate-50 border border-slate-100 rounded-full">
-                    <Layers size={10} className="text-slate-400" />
-                    <span className="text-[10px] font-bold text-slate-500">{task.project.name}</span>
-                  </div>
-                )}
-              </div>
-              <h2 className="text-xl font-bold text-slate-900 leading-tight mb-4">{task.title}</h2>
 
               {/* Section tabs */}
-              <div className="flex gap-1 border-b border-slate-100">
+              <div className="mt-6 flex gap-6 border-b border-line">
                 {[
                   { key: 'details',     label: 'Details' },
-                  { key: 'attachments', label: `Attachments${taskAttachments.length > 0 ? ` (${taskAttachments.length})` : ''}` },
+                  { key: 'attachments', label: `Files${taskAttachments.length > 0 ? ` ${taskAttachments.length}` : ''}` },
                   { key: 'chat',        label: 'Chat' },
                 ].map(({ key, label }) => (
                   <button
                     key={key}
                     onClick={() => setActiveSection(key)}
-                    className={`px-4 py-2.5 text-xs font-black uppercase tracking-wider border-b-2 -mb-px transition-all ${
-                      activeSection === key
-                        ? 'border-indigo-600 text-indigo-600'
-                        : 'border-transparent text-slate-400 hover:text-slate-600'
+                    className={`-mb-px h-10 border-b-2 text-sm font-medium transition-colors ${
+                      activeSection === key ? 'border-lagoon text-ink' : 'border-transparent text-ink-3 hover:text-ink'
                     }`}
                   >
-                    {key === 'attachments' && <Paperclip size={11} className="inline mr-1" />}
-                    {key === 'chat' && <MessageCircle size={11} className="inline mr-1" />}
                     {label}
                   </button>
                 ))}
@@ -203,82 +124,66 @@ const TaskDetailDrawer = ({ task, isOpen, onClose }) => {
 
               {/* DETAILS section */}
               {activeSection === 'details' && (
-                <div className="px-6 py-6 space-y-6">
-                  {/* Attribute grid */}
-                  <div className="grid grid-cols-2 gap-4 p-5 bg-slate-50 rounded-2xl">
-                    {/* Assignees */}
-                    <div className="flex items-start gap-3">
-                      <User size={15} className="text-slate-400 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Assignees</p>
-                        <div className="flex flex-wrap gap-1.5 mt-1.5">
-                          {assignees.length > 0 ? assignees.map((a) => (
-                            <div key={a._id} className="flex items-center gap-1.5">
-                              <div className="w-6 h-6 rounded-full bg-indigo-500 flex items-center justify-center text-[9px] text-white font-black">
-                                {getInitials(a.username)}
-                              </div>
-                              <span className="text-xs font-bold text-slate-700">{a.username}</span>
-                            </div>
-                          )) : (
-                            <span className="text-xs text-slate-400 font-medium">Unassigned</span>
-                          )}
+                <div className="px-6 py-6 space-y-8">
+                  <dl className="grid grid-cols-[7rem_1fr] items-center gap-y-4 text-sm">
+                    <dt className="text-ink-3">Status</dt>
+                    <dd ref={statusRef} className="relative">
+                      <button
+                        onClick={() => setStatusOpen(o => !o)}
+                        disabled={updatingStatus}
+                        aria-haspopup="menu"
+                        aria-expanded={statusOpen}
+                        className={`inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-sm font-medium transition-opacity hover:opacity-80 disabled:opacity-60 ${currentStage.soft}`}
+                      >
+                        {updatingStatus ? 'Saving…' : currentStage.label}
+                        <ChevronDown size={14} />
+                      </button>
+                      {statusOpen && (
+                        <div role="menu" className="absolute left-0 top-full z-50 mt-1.5 min-w-[176px] rounded-xl border border-line bg-surface p-1 shadow-float animate-rise">
+                          {STAGES.map((stage) => (
+                            <button
+                              key={stage.id}
+                              role="menuitem"
+                              onClick={() => handleStatusChange(stage)}
+                              className="flex h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-left text-sm text-ink transition-colors hover:bg-raised"
+                            >
+                              <span className={`h-2 w-2 rounded-full ${stage.mark}`} />
+                              {stage.label}
+                              {stage.id === currentStage.id && <Check size={14} className="ml-auto text-ink-3" />}
+                            </button>
+                          ))}
                         </div>
-                      </div>
-                    </div>
+                      )}
+                    </dd>
 
-                    {/* Priority */}
-                    <div className="flex items-start gap-3">
-                      <Flag size={15} className="text-slate-400 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Priority</p>
-                        <span className={`inline-block text-[10px] font-black px-2 py-0.5 rounded-md mt-1.5 border ${priorityColors[task.priority] || priorityColors.Medium}`}>
-                          {task.priority}
+                    <dt className="text-ink-3">Assigned to</dt>
+                    <dd className="flex flex-wrap gap-x-4 gap-y-2 text-ink">
+                      {assignees.length > 0 ? assignees.map((a) => (
+                        <span key={a._id} className="inline-flex items-center gap-2">
+                          <Avatar name={a.username} src={a.avatar} size="sm" />
+                          {a.username}
                         </span>
-                      </div>
-                    </div>
+                      )) : 'No one'}
+                    </dd>
 
-                    {/* Due date */}
-                    <div className="flex items-start gap-3">
-                      <CalendarIcon size={15} className="text-slate-400 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Due Date</p>
-                        <span className="text-sm font-bold text-slate-700 mt-1.5 block">{formattedDate}</span>
-                      </div>
-                    </div>
+                    <dt className="text-ink-3">Due</dt>
+                    <dd className="text-ink">{formattedDate}</dd>
 
-                    {/* Status */}
-                    <div className="flex items-start gap-3">
-                      <Clock size={15} className="text-slate-400 mt-0.5 flex-shrink-0" />
-                      <div>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Status</p>
-                        <span className="text-sm font-bold text-slate-700 mt-1.5 block">{task.status}</span>
-                      </div>
-                    </div>
-                  </div>
+                    <dt className="text-ink-3">Priority</dt>
+                    <dd className="text-ink">{task.priority}</dd>
+                  </dl>
 
-                  {/* Description */}
                   <div>
-                    <h3 className="text-sm font-bold text-slate-800 mb-2">Description</h3>
-                    <p className="text-sm text-slate-600 leading-relaxed bg-slate-50 p-4 rounded-xl border border-dashed border-slate-200 min-h-[80px]">
-                      {task.description || 'No description provided.'}
+                    <h3 className="mb-2 text-sm font-medium text-ink">Description</h3>
+                    <p className="whitespace-pre-line text-sm leading-relaxed text-ink-2">
+                      {task.description || 'No description'}
                     </p>
                   </div>
 
                   {/* Comments placeholder */}
                   <div>
-                    <h3 className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
-                      <MessageCircle size={15} className="text-slate-400" />
-                      Comments
-                      <span className="text-[10px] px-2 py-0.5 bg-slate-100 rounded-md">0</span>
-                    </h3>
-                    <div className="flex gap-3">
-                      <div className="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-[10px] text-white font-bold flex-shrink-0">
-                        {getInitials(primaryAssignee.username)}
-                      </div>
-                      <div className="flex-1 bg-slate-50 p-3 rounded-2xl rounded-tl-none border border-slate-100 text-sm italic text-slate-400">
-                        Comments module coming soon...
-                      </div>
-                    </div>
+                    <h3 className="mb-2 text-sm font-medium text-ink">Comments</h3>
+                    <p className="text-sm text-ink-3">Not available yet. Use the Chat tab to discuss this task</p>
                   </div>
                 </div>
               )}
@@ -301,7 +206,7 @@ const TaskDetailDrawer = ({ task, isOpen, onClose }) => {
 
               {/* CHAT section */}
               {activeSection === 'chat' && (
-                <div className="flex flex-col" style={{ height: 'calc(100vh - 260px)' }}>
+                <div className="flex flex-col" style={{ height: 'calc(100vh - 170px)' }}>
                   <ChatBox mode="task" contextId={taskId} members={assignees} />
                 </div>
               )}

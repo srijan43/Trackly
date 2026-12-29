@@ -1,21 +1,13 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import Avatar from './ui/Avatar';
 import { useSelector } from 'react-redux';
 import { getSocket } from '../utils/socket';
 import API from '../utils/api';
-import { Send, Loader2, MessageCircle, Trash2 } from 'lucide-react';
+import { Send, Loader2, Trash2 } from 'lucide-react';
 import { format, isToday, isYesterday } from 'date-fns';
 
 // ─── helpers ─────────────────────────────────────────────────────────────────
 
-const avatarColors = [
-  'bg-indigo-500','bg-violet-500','bg-rose-500','bg-emerald-500',
-  'bg-amber-500','bg-sky-500','bg-pink-500','bg-teal-500',
-];
-function avatarColor(str = '') {
-  let h = 0;
-  for (let i = 0; i < str.length; i++) h = str.charCodeAt(i) + ((h << 5) - h);
-  return avatarColors[Math.abs(h) % avatarColors.length];
-}
 
 function dateLabel(dateStr) {
   const d = new Date(dateStr);
@@ -57,7 +49,7 @@ const ChatBox = ({ mode, contextId, members = [] }) => {
 
   // Scroll to bottom
   const scrollDown = useCallback(() => {
-    setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth' }), 50);
+    setTimeout(() => bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
   }, []);
 
   // Load history
@@ -176,30 +168,18 @@ const ChatBox = ({ mode, contextId, members = [] }) => {
       <div className="flex-1 overflow-y-auto px-4 py-4 space-y-1 min-h-0">
         {loading && (
           <div className="flex items-center justify-center py-12">
-            <Loader2 size={24} className="text-indigo-400 animate-spin" />
+            <Loader2 size={24} className="text-lagoon-ink animate-spin" />
           </div>
         )}
 
         {!loading && messages.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <MessageCircle size={36} className="text-slate-200 mb-3" />
-            <p className="text-sm font-bold text-slate-400">No messages yet</p>
-            <p className="text-xs text-slate-300 font-medium mt-1">
-              Be the first to say something!
-            </p>
-          </div>
+          <p className="py-16 text-center text-sm text-ink-3">No messages yet</p>
         )}
 
         {Object.entries(grouped).map(([dateStr, msgs]) => (
           <div key={dateStr}>
             {/* Date separator */}
-            <div className="flex items-center gap-3 my-4">
-              <div className="flex-1 border-t border-slate-100" />
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest px-2">
-                {dateStr}
-              </span>
-              <div className="flex-1 border-t border-slate-100" />
-            </div>
+            <p className="my-4 text-center text-xs text-ink-3">{dateStr}</p>
 
             {/* Messages */}
             {msgs.map((msg) => {
@@ -212,40 +192,36 @@ const ChatBox = ({ mode, contextId, members = [] }) => {
                 >
                   {/* Avatar */}
                   {!isMe && (
-                    <div
-                      className={`w-7 h-7 rounded-full ${avatarColor(username)} flex items-center justify-center text-[10px] font-black text-white flex-shrink-0 mb-1`}
-                      title={username}
-                    >
-                      {username[0]?.toUpperCase()}
-                    </div>
+                    <Avatar name={username} src={msg.sender?.avatar} className="mb-5" />
                   )}
 
                   <div className={`flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[75%]`}>
                     {/* Sender name (only for others) */}
                     {!isMe && (
-                      <span className="text-[10px] font-bold text-slate-400 mb-1 ml-1">{username}</span>
+                      <span className="text-xs text-ink-2 mb-1 ml-1">{username}</span>
                     )}
 
                     {/* Bubble */}
-                    <div className={`relative rounded-2xl px-4 py-2.5 text-sm leading-relaxed shadow-sm ${
+                    <div className={`relative rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
                       isMe
-                        ? 'bg-indigo-600 text-white rounded-br-md'
-                        : 'bg-white border border-slate-100 text-slate-800 rounded-bl-md'
+                        ? 'bg-action text-on-action rounded-br-md'
+                        : 'bg-raised text-ink rounded-bl-md'
                     }`}>
                       {msg.text}
                       {/* Delete button (mine only) */}
                       {isMe && (
                         <button
                           onClick={() => handleDelete(msg._id)}
-                          className="absolute -top-2 -left-2 hidden group-hover:flex w-5 h-5 bg-white border border-rose-200 rounded-full items-center justify-center text-rose-500 shadow-sm hover:bg-rose-50 transition-colors"
+                          aria-label="Delete message"
+                          className="absolute -top-2 -left-2 opacity-0 group-hover:opacity-100 focus-visible:opacity-100 flex w-6 h-6 bg-surface border border-garnet/30 rounded-full items-center justify-center text-garnet-ink hover:bg-garnet-soft transition-colors"
                         >
-                          <Trash2 size={9} />
+                          <Trash2 size={12} />
                         </button>
                       )}
                     </div>
 
                     {/* Timestamp */}
-                    <span className={`text-[10px] font-medium mt-1 ${isMe ? 'text-slate-400' : 'text-slate-300'} px-1`}>
+                    <span className={`text-xs mt-1 text-ink-3 px-1`}>
                       {timeLabel(msg.createdAt)}
                     </span>
                   </div>
@@ -258,16 +234,7 @@ const ChatBox = ({ mode, contextId, members = [] }) => {
         {/* Typing indicator */}
         {typingList.length > 0 && (
           <div className="flex items-center gap-2 py-1 px-2">
-            <div className="flex gap-1">
-              {[0, 1, 2].map((i) => (
-                <div
-                  key={i}
-                  className="w-1.5 h-1.5 rounded-full bg-indigo-400 animate-bounce"
-                  style={{ animationDelay: `${i * 0.15}s` }}
-                />
-              ))}
-            </div>
-            <span className="text-[10px] text-slate-400 font-semibold italic">
+            <span className="text-xs text-ink-3">
               {typingList.join(', ')} {typingList.length === 1 ? 'is' : 'are'} typing…
             </span>
           </div>
@@ -277,18 +244,15 @@ const ChatBox = ({ mode, contextId, members = [] }) => {
       </div>
 
       {/* ── Input bar ─────────────────────────────────────────────────────── */}
-      <div className="flex-shrink-0 border-t border-slate-100 px-4 py-3 bg-white">
+      <div className="flex-shrink-0 border-t border-line p-4 bg-surface">
         <div className="flex items-end gap-2">
-          {/* My avatar */}
-          <div className={`w-7 h-7 rounded-full ${avatarColor(currentUser?.username || '')} flex items-center justify-center text-[10px] font-black text-white flex-shrink-0 mb-0.5`}>
-            {currentUser?.username?.[0]?.toUpperCase() || '?'}
-          </div>
 
-          <div className="flex-1 flex items-end gap-2 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-2 focus-within:border-indigo-300 focus-within:ring-2 focus-within:ring-indigo-500/10 transition-all">
+          <div className="flex-1 flex items-end gap-2 bg-surface border border-line-strong rounded-lg px-3 py-2.5 focus-within:border-lagoon focus-within:ring-2 focus-within:ring-lagoon/20 transition-colors">
             <textarea
               ref={textRef}
               rows={1}
-              placeholder="Write a message…"
+              aria-label="Message"
+              placeholder="Write a message"
               value={text}
               onChange={(e) => {
                 handleTyping(e.target.value);
@@ -302,22 +266,21 @@ const ChatBox = ({ mode, contextId, members = [] }) => {
                   handleSend();
                 }
               }}
-              className="flex-1 bg-transparent text-sm text-slate-800 resize-none outline-none placeholder:text-slate-400 font-medium leading-relaxed min-h-[20px]"
+              className="flex-1 bg-transparent text-sm text-ink resize-none outline-none placeholder:text-ink-3 font-medium leading-relaxed min-h-[20px]"
               style={{ height: '20px' }}
             />
           </div>
 
           <button
+            aria-label="Send message"
             onClick={handleSend}
             disabled={!text.trim() || sending}
-            className="w-9 h-9 rounded-2xl bg-indigo-600 text-white flex items-center justify-center hover:bg-indigo-700 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex-shrink-0 shadow-md shadow-indigo-200"
+            className="w-10 h-10 rounded-lg bg-action text-on-action flex items-center justify-center hover:bg-action-hover disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex-shrink-0"
           >
             {sending ? <Loader2 size={16} className="animate-spin" /> : <Send size={16} />}
           </button>
         </div>
-        <p className="text-[10px] text-slate-300 font-medium mt-1.5 ml-9">
-          Press Enter to send · Shift+Enter for new line
-        </p>
+        <p className="mt-2 text-xs text-ink-3">Enter to send, Shift+Enter for a new line</p>
       </div>
     </div>
   );

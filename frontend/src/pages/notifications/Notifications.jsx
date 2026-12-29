@@ -42,97 +42,59 @@ const Notifications = () => {
     }
   };
 
-  const getColor = (type) => {
-    switch (type) {
-      case 'comment': return 'text-indigo-500 bg-indigo-50';
-      case 'assignment': return 'text-purple-500 bg-purple-50';
-      case 'status_change': return 'text-emerald-500 bg-emerald-50';
-      case 'reminder': return 'text-rose-500 bg-rose-50';
-      default: return 'text-slate-500 bg-slate-50';
-    }
-  };
-
   return (
     <MainLayout>
-      <div className="max-w-4xl mx-auto p-8 space-y-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="flex items-center gap-5">
-            <div className="w-14 h-14 bg-indigo-600 rounded-[1.5rem] flex items-center justify-center text-white shadow-xl shadow-indigo-100 flex-shrink-0">
-              <Bell size={28} />
-            </div>
-            <div>
-              <h1 className="text-3xl font-black text-slate-900 tracking-tight">Notifications</h1>
-              <p className="text-slate-400 font-medium">Stay updated with your latest team activities</p>
-            </div>
-          </div>
-          <Button
-            variant="secondary"
-            size="md"
-            onClick={() => dispatch(markAllAsReadAsync())}
-          >
-            <Check size={18} className="mr-2" />
+      <div className="max-w-3xl mx-auto p-8 animate-rise">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-3xl font-medium text-ink">Notifications</h1>
+          <Button variant="secondary" onClick={() => dispatch(markAllAsReadAsync())}>
+            <Check size={16} className="mr-2" />
             Mark all as read
           </Button>
         </div>
 
-        <div className="flex items-center gap-1 bg-white p-1.5 rounded-[1.5rem] border border-slate-100 shadow-sm w-fit">
+        <div className="mb-6 flex gap-6 border-b border-line">
           {['All', 'Unread', 'Comments', 'Assignments'].map((f) => (
             <button
               key={f}
+              aria-pressed={filter === f}
               onClick={() => setFilter(f)}
-              className={`
-                px-6 py-2.5 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all
-                ${filter === f
-                  ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-200'
-                  : 'text-slate-400 hover:text-slate-600 hover:bg-slate-50'}
-              `}
+              className={`-mb-px h-10 border-b-2 text-sm font-medium transition-colors ${
+                filter === f ? 'border-lagoon text-ink' : 'border-transparent text-ink-3 hover:text-ink'
+              }`}
             >
               {f}
             </button>
           ))}
         </div>
 
-        <div className="bg-white rounded-[3rem] border border-slate-100 shadow-sm divide-y divide-slate-50 overflow-hidden">
-          {loading ? (
-            <div className="p-12 text-center text-slate-400">Loading notifications...</div>
-          ) : filteredNotifications.length === 0 ? (
-            <div className="p-12 text-center text-slate-400">No notifications found</div>
-          ) : (
-            filteredNotifications.map((notif) => {
+        {loading && notifications.length === 0 ? (
+          <p className="py-20 text-center text-sm text-ink-3">Loading notifications</p>
+        ) : filteredNotifications.length === 0 ? (
+          <p className="py-20 text-center text-sm text-ink-3">Nothing here</p>
+        ) : (
+          <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+            {filteredNotifications.map((notif) => {
               const Icon = getIcon(notif.type);
-              const colorClass = getColor(notif.type);
               return (
-                <div
+                <li
                   key={notif._id}
-                  className={`p-6 flex items-start gap-6 group hover:bg-slate-50/50 transition-all ${!notif.isRead ? 'bg-indigo-50/10' : ''}`}
+                  className={`flex items-start gap-4 px-6 py-4 transition-colors ${notif.isRead ? '' : 'cursor-pointer hover:bg-raised'}`}
                   onClick={() => !notif.isRead && dispatch(markAsReadAsync(notif._id))}
                 >
-                  <div className={`w-12 h-12 rounded-2xl ${colorClass} flex items-center justify-center flex-shrink-0 shadow-sm`}>
-                    <Icon size={22} />
+                  <Icon size={18} strokeWidth={1.75} className="mt-0.5 flex-shrink-0 text-ink-3" />
+                  <div className="min-w-0 flex-1">
+                    <p className={`text-sm ${notif.isRead ? 'text-ink-2' : 'text-ink'}`}>{notif.message}</p>
+                    <p className="mt-1 text-sm text-ink-3">
+                      {[notif.sender?.username, notif.project?.name, `${formatDistanceToNow(new Date(notif.createdAt))} ago`].filter(Boolean).join(' · ')}
+                    </p>
                   </div>
-                  <div className="flex-1 min-w-0 flex flex-col pt-1">
-                    <div className="flex items-center justify-between mb-1">
-                      <p className="text-sm text-slate-600 leading-tight">
-                        <span className="font-black text-slate-900">{notif.sender?.username || 'System'}</span> {notif.message}
-                      </p>
-                      {!notif.isRead && (
-                        <div className="w-2.5 h-2.5 rounded-full bg-indigo-600 border-2 border-white ring-4 ring-indigo-50" />
-                      )}
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-[10px] font-black text-indigo-500 uppercase tracking-widest">{notif.project?.name || 'General'}</span>
-                      <span className="text-slate-200">|</span>
-                      <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider">
-                        {formatDistanceToNow(new Date(notif.createdAt))} ago
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                  {!notif.isRead && <span className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-garnet" title="Unread" />}
+                </li>
               );
-            })
-          )}
-        </div>
-
+            })}
+          </ul>
+        )}
       </div>
     </MainLayout>
   );

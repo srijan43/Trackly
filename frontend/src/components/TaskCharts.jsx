@@ -10,23 +10,23 @@ const TaskCharts = () => {
 
   if (loading && !distributionData.length) {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-pulse">
-        <div className="bg-white dark:bg-slate-900 h-80 rounded-2xl border border-slate-100 dark:border-slate-800"></div>
-        <div className="bg-white dark:bg-slate-900 h-80 rounded-2xl border border-slate-100 dark:border-slate-800"></div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-surface h-80 rounded-lg border border-line"></div>
+        <div className="bg-surface h-80 rounded-lg border border-line"></div>
       </div>
     );
   }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 transition-colors">
-        <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-6">Weekly Performance</h3>
+      <div className="bg-surface p-6 rounded-lg border border-line transition-colors">
+        <h3 className="text-lg font-medium text-ink mb-6">Weekly Performance</h3>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={weeklyData}>
-              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" className="text-slate-100 dark:text-slate-800" />
-              <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'currentColor', fontSize: 12 }} className="text-slate-400 dark:text-slate-500" dy={10} />
-              <YAxis axisLine={false} tickLine={false} tick={{ fill: 'currentColor', fontSize: 12 }} className="text-slate-400 dark:text-slate-500" />
+              <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="currentColor" className="text-ink" />
+              <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: 'currentColor', fontSize: 12 }} className="text-ink-3" dy={10} />
+              <YAxis axisLine={false} tickLine={false} tick={{ fill: 'currentColor', fontSize: 12 }} className="text-ink-3" />
               <Tooltip
                 contentStyle={{
                   borderRadius: '16px',
@@ -39,14 +39,14 @@ const TaskCharts = () => {
                 cursor={{ fill: 'rgba(0,0,0,0.05)' }}
               />
               <Bar dataKey="completed" fill="#4f46e5" radius={[4, 4, 0, 0]} barSize={20} />
-              <Bar dataKey="pending" fill="currentColor" className="text-slate-200 dark:text-slate-700" radius={[4, 4, 0, 0]} barSize={20} />
+              <Bar dataKey="pending" fill="currentColor" className="text-ink-3" radius={[4, 4, 0, 0]} barSize={20} />
             </BarChart>
           </ResponsiveContainer>
         </div>
       </div>
 
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 transition-colors">
-        <h3 className="text-lg font-bold text-slate-800 dark:text-slate-100 mb-6">Task Distribution</h3>
+      <div className="bg-surface p-6 rounded-lg border border-line transition-colors">
+        <h3 className="text-lg font-medium text-ink mb-6">Task Distribution</h3>
         <div className="h-64 flex flex-col md:flex-row items-center">
           <div className="flex-1 h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -81,8 +81,8 @@ const TaskCharts = () => {
             {distributionData.map((item, index) => (
               <div key={index} className="flex items-center gap-3">
                 <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }}></div>
-                <span className="text-sm font-medium text-slate-600 dark:text-slate-400">{item.name}</span>
-                <span className="text-sm font-bold text-slate-800 dark:text-slate-200 ml-auto">{item.value}%</span>
+                <span className="text-sm font-medium text-ink-2">{item.name}</span>
+                <span className="text-sm font-medium text-ink ml-auto">{item.value}%</span>
               </div>
             ))}
           </div>

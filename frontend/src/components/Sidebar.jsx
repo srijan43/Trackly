@@ -12,16 +12,19 @@ import {
   Bell,
   Settings,
   ShieldCheck,
-  ChevronLeft,
-  ChevronRight,
+  PanelLeftClose,
+  PanelLeftOpen,
   LogOut
 } from 'lucide-react';
+import Logo from './ui/Logo';
 
 const Sidebar = () => {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    const saved = localStorage.getItem('sidebarCollapsed');
+    return saved === null ? window.innerWidth < 1024 : saved === 'true';
+  });
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { user } = useSelector((state) => state.auth);
   const { unreadCount } = useSelector((state) => state.notifications);
 
   const handleLogout = async () => {
@@ -40,85 +43,65 @@ const Sidebar = () => {
     { icon: Settings, label: 'Settings', path: '/settings' },
   ];
 
-  const getInitials = (username) => {
-    if (!username) return '??';
-    return username.split(' ').map(n => n[0]).join('').toUpperCase();
+  const toggleCollapsed = () => {
+    localStorage.setItem('sidebarCollapsed', String(!isCollapsed));
+    setIsCollapsed(!isCollapsed);
   };
 
-  return (
-    <div className={`flex flex-col h-screen bg-slate-900 text-slate-300 transition-all duration-300 ${isCollapsed ? 'w-20' : 'w-72'} sticky top-0 border-r border-slate-800 z-50`}>
-      <div className="flex items-center justify-between h-20 px-6 border-b border-slate-800/50">
-        {!isCollapsed && (
-          <div className="flex items-center gap-3">
-            <span className="text-lg font-black text-white tracking-tighter">TRACKLY</span>
-          </div>
-        )}
+  const renderLink = ({ icon: Icon, label, path }) => (
+    <NavLink
+      key={path}
+      to={path}
+      title={isCollapsed ? label : undefined}
+      className={({ isActive }) => `
+        relative flex items-center h-9 rounded-lg text-sm font-medium transition-colors
+        ${isCollapsed ? 'justify-center' : 'gap-3 px-3'}
+        ${isActive
+          ? 'bg-white/10 text-white before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-full before:bg-marigold'
+          : 'text-rail-2 hover:bg-white/5 hover:text-white'}
+      `}
+    >
+      <Icon size={18} strokeWidth={1.75} className="flex-shrink-0" />
+      {!isCollapsed && <span>{label}</span>}
+      {!isCollapsed && label === 'Notifications' && unreadCount > 0 && (
+        <span className="ml-auto text-xs text-white">{unreadCount}</span>
+      )}
+    </NavLink>
+  );
 
-        <button
-          onClick={() => setIsCollapsed(!isCollapsed)}
-          className="absolute -right-3 top-16 p-1.5 rounded-full bg-indigo-600 text-white shadow-xl hover:bg-indigo-700 transition-all border-4 border-slate-50"
-        >
-          {isCollapsed ? <ChevronRight size={14} /> : <ChevronLeft size={14} />}
-        </button>
+  return (
+    <aside className={`on-rail flex flex-col flex-shrink-0 h-screen sticky top-0 z-50 bg-rail border-r border-white/5 ${isCollapsed ? 'w-16' : 'w-60'}`}>
+      <div className={`flex items-center h-14 flex-shrink-0 ${isCollapsed ? 'justify-center' : 'px-5'}`}>
+        <Logo showName={!isCollapsed} />
       </div>
 
-      <nav className="flex-1 px-4 py-8 space-y-2 overflow-y-auto custom-scrollbar">
-        {navItems.map((item, index) => (
-          <NavLink
-            key={index}
-            to={item.path}
-            className={({ isActive }) => `
-              flex items-center w-full px-4 py-3.5 rounded-2xl transition-all duration-200 group relative
-              ${isActive
-                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20 active-nav-glow'
-                : 'hover:bg-slate-800 hover:text-white'}
-            `}
-          >
-            <item.icon size={20} className="flex-shrink-0" />
-            {!isCollapsed && <span className="ml-4 font-bold text-[13px] tracking-tight">{item.label}</span>}
-            {!isCollapsed && item.label === 'Notifications' && unreadCount > 0 && (
-              <span className="ml-auto w-5 h-5 bg-rose-500 text-white text-[10px] font-black rounded-lg flex items-center justify-center shadow-lg shadow-rose-500/20">{unreadCount}</span>
-            )}
-          </NavLink>
-        ))}
-
-        <div className="pt-8 mb-2">
-          {!isCollapsed && <p className="px-4 text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-4">Administration</p>}
-          <NavLink
-            to="/admin"
-            className={({ isActive }) => `
-              flex items-center w-full px-4 py-3.5 rounded-2xl transition-all duration-200 group
-              ${isActive ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/20' : 'hover:bg-slate-800 hover:text-white'}
-            `}
-          >
-            <ShieldCheck size={20} />
-            {!isCollapsed && <span className="ml-4 font-bold text-[13px] tracking-tight">Admin Panel</span>}
-          </NavLink>
+      <nav className="flex-1 px-3 pt-4 pb-4 space-y-0.5 overflow-y-auto [scrollbar-color:rgb(255_255_255/0.2)_transparent]">
+        {navItems.map(renderLink)}
+        <div className="pt-6">
+          {!isCollapsed && <p className="px-3 pb-2 text-xs text-rail-2">Administration</p>}
+          {renderLink({ icon: ShieldCheck, label: 'Admin panel', path: '/admin' })}
         </div>
       </nav>
 
-      <div className="p-4 border-t border-slate-800/50">
-        <div className={`p-4 rounded-[2rem] bg-slate-800/30 flex items-center gap-4 ${isCollapsed ? 'justify-center border border-slate-800' : ''}`}>
-          <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-black text-xs shadow-lg">
-            {user?.avatar ? <img src={user.avatar} alt="avatar" className="w-full h-full rounded-2xl object-cover" /> : getInitials(user?.username)}
-          </div>
-          {!isCollapsed && (
-            <div className="flex-1 min-w-0">
-              <p className="text-xs font-black text-white truncate">{user?.username || 'Guest'}</p>
-              <p className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest mt-0.5">{user?.role || 'User'}</p>
-            </div>
-          )}
-          {!isCollapsed && (
-            <button
-              onClick={handleLogout}
-              className="p-2 text-slate-500 hover:text-rose-400 hover:bg-rose-400/10 rounded-xl transition-all"
-            >
-              <LogOut size={16} />
-            </button>
-          )}
-        </div>
+      <div className="px-3 py-3 border-t border-white/10 space-y-0.5">
+        <button
+          onClick={toggleCollapsed}
+          aria-label={isCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          className={`flex items-center w-full h-9 rounded-lg text-sm font-medium text-rail-2 hover:bg-white/5 hover:text-white transition-colors ${isCollapsed ? 'justify-center' : 'gap-3 px-3'}`}
+        >
+          {isCollapsed ? <PanelLeftOpen size={18} strokeWidth={1.75} /> : <PanelLeftClose size={18} strokeWidth={1.75} />}
+          {!isCollapsed && 'Collapse'}
+        </button>
+        <button
+          onClick={handleLogout}
+          aria-label="Log out"
+          className={`flex items-center w-full h-9 rounded-lg text-sm font-medium text-rail-2 hover:bg-white/5 hover:text-white transition-colors ${isCollapsed ? 'justify-center' : 'gap-3 px-3'}`}
+        >
+          <LogOut size={18} strokeWidth={1.75} />
+          {!isCollapsed && 'Log out'}
+        </button>
       </div>
-    </div>
+    </aside>
   );
 };
 

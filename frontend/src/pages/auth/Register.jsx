@@ -5,7 +5,6 @@ import { register } from '../../store/slices/authSlice';
 import AuthLayout from '../../layouts/AuthLayout';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
-import { CheckCircle } from 'lucide-react';
 
 const Register = () => {
   const dispatch = useDispatch();
@@ -36,12 +35,12 @@ const Register = () => {
 
   return (
     <AuthLayout
-      title="Create Account"
-      subtitle="Join thousands of teams managing projects together"
+      title="Create account"
+      subtitle="Start a project, or join one you are added to"
     >
       <form onSubmit={handleRegister} className="space-y-5">
         {error && (
-          <div className="p-3 text-sm font-medium text-rose-500 bg-rose-50 border border-rose-100 rounded-lg">
+          <div className="p-3 text-sm font-medium text-garnet-ink bg-garnet-soft border border-garnet/30 rounded-lg">
             {error}
           </div>
         )}
@@ -56,7 +55,7 @@ const Register = () => {
         />
 
         <Input
-          label="Email Address"
+          label="Email"
           type="email"
           placeholder="name@company.com"
           value={formData.email}
@@ -66,35 +65,29 @@ const Register = () => {
         />
 
         <Input
-          label="Create Password"
+          label="Password"
           type="password"
-          placeholder="••••••••"
           value={formData.password}
           onChange={(e) => setFormData({ ...formData, password: e.target.value })}
           error={validationErrors.password}
           autoComplete="new-password"
         />
 
-        <div className="space-y-3 pt-2">
-          <div className="flex items-start gap-2 text-[11px] font-medium text-slate-500">
-            <CheckCircle size={14} className="text-emerald-500 mt-0.5" />
-            <span>At least 6 characters long</span>
-          </div>
-        </div>
+        <p className="text-sm text-ink-3">At least 6 characters</p>
 
         <Button
           type="submit"
           variant="primary"
-          className="w-full py-4 text-base"
+          className="w-full" size="lg"
           loading={loading}
         >
-          Create Account
+          Create account
         </Button>
 
-        <p className="text-center text-sm font-medium text-slate-500 pt-4">
+        <p className="text-center text-sm font-medium text-ink-2 pt-4">
           Already have an account?{' '}
-          <Link to="/login" className="text-indigo-600 font-bold hover:underline">
-            Sign In
+          <Link to="/login" className="text-lagoon-ink font-medium hover:underline">
+            Sign in
           </Link>
         </p>
       </form>

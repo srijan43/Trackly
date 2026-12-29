@@ -74,20 +74,20 @@ const TaskBoard = () => {
 
   return (
     <MainLayout>
-      <div className="flex flex-col h-[calc(100vh-64px)] overflow-hidden">
+      <div className="flex flex-col h-[calc(100vh-56px)] overflow-hidden">
         <TaskToolbar
           onSearch={setSearchQuery}
           showAddButton={!projectId}
           onAddTaskClick={() => setIsAddModalOpen(true)}
         />
-        <main className="flex-1 p-6 md:p-8 overflow-x-auto overflow-y-hidden bg-slate-50/30">
+        <div className="flex-1 min-h-0 px-8 pb-4 overflow-x-auto overflow-y-hidden">
           {loading ? (
             <div className="flex items-center justify-center h-full">
-              <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent"></div>
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-lagoon border-t-transparent"></div>
             </div>
           ) : (
             <DragDropContext onDragEnd={onDragEnd}>
-              <div className="flex gap-6 h-full items-start pb-4">
+              <div className="flex gap-5 h-full items-start">
                 {columnOrder.map((columnId) => {
                   const column = filteredColumns[columnId];
                   return (
@@ -100,7 +100,7 @@ const TaskBoard = () => {
               </div>
             </DragDropContext>
           )}
-        </main>
+        </div>
       </div>
       <TaskDetailDrawer
         task={selectedTask}

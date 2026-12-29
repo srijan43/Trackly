@@ -3,7 +3,7 @@ import { UserPlus, Trash2 } from 'lucide-react';
 import { useDispatch } from 'react-redux';
 import { removeMemberFromProjectAsync } from '../store/slices/teamSlice';
 import InviteModal from './InviteModal';
-import Button from './ui/Button';
+import Avatar from './ui/Avatar';
 
 const TeamSection = ({ projectId, members: projectMembers = [] }) => {
   const dispatch = useDispatch();
@@ -16,43 +16,34 @@ const TeamSection = ({ projectId, members: projectMembers = [] }) => {
   };
 
   return (
-    <div className="bg-white p-8 rounded-[2.5rem] shadow-sm border border-slate-100 flex flex-col h-full">
-      <div className="flex items-center justify-between mb-8">
+    <div className="bg-surface p-6 rounded-2xl border border-line flex flex-col h-full">
+      <div className="flex items-center justify-between mb-5">
         <div>
-          <h3 className="text-xl font-black text-slate-900 tracking-tight">Project Team</h3>
-          <p className="text-[11px] font-medium text-slate-400 uppercase tracking-widest mt-1">
-            {projectMembers.length} {projectMembers.length === 1 ? 'Collaborator' : 'Collaborators'}
+          <h3 className="text-base font-medium text-ink">Team</h3>
+          <p className="text-xs font-medium text-ink-3 mt-1">
+            {projectMembers.length} {projectMembers.length === 1 ? 'person' : 'people'}
           </p>
         </div>
       </div>
 
-      <div className="space-y-6 flex-1 overflow-y-auto custom-scrollbar pr-2">
+      <div className="space-y-4 flex-1 overflow-y-auto pr-2 pb-1">
         {projectMembers.map((member, index) => (
           <div key={member._id || index} className="flex items-center justify-between group">
             <div className="flex items-center gap-4">
-              <div className="relative">
-                <div className="w-12 h-12 bg-indigo-500 rounded-2xl flex items-center justify-center text-white font-black shadow-lg shadow-indigo-100 border-2 border-white overflow-hidden">
-                  {member.avatar ? (
-                    <img src={member.avatar} alt={member.username} className="w-full h-full object-cover" />
-                  ) : (
-                    (member.username || '??').split(' ').map(n => n[0]).join('').toUpperCase()
-                  )}
-                </div>
-                <div className="absolute -bottom-1 -right-1 w-4 h-4 border-2 border-white rounded-lg bg-emerald-500 shadow-sm"></div>
-              </div>
+              <Avatar name={member.username} src={member.avatar} />
               <div>
-                <h4 className="text-sm font-black text-slate-900 leading-none mb-1 group-hover:text-indigo-600 transition-colors">
+                <h4 className="text-sm font-medium text-ink">
                   {member.username}
                 </h4>
-                <p className="text-[11px] text-slate-400 font-bold uppercase tracking-tighter">
+                <p className="text-sm text-ink-3">
                   {member.role || 'Member'}
                 </p>
               </div>
             </div>
-            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all scale-90 group-hover:scale-100">
+            <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-colors scale-90 group-hover:scale-100">
               <button
-                className="p-2 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all"
-                title="Remove Member"
+                className="p-2 text-ink-3 hover:text-garnet-ink hover:bg-garnet-soft rounded-lg transition-colors"
+                title="Remove member" aria-label={`Remove ${member.username}`}
                 onClick={() => handleRemoveMember(member._id)}
               >
                 <Trash2 size={16} />
@@ -63,22 +54,20 @@ const TeamSection = ({ projectId, members: projectMembers = [] }) => {
 
         {projectMembers.length === 0 && (
           <div className="flex flex-col items-center justify-center py-10 text-center">
-            <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-200 mb-4">
+            <div className="w-16 h-16 bg-canvas rounded-full flex items-center justify-center text-ink-3 mb-4">
               <UserPlus size={32} />
             </div>
-            <p className="text-sm font-bold text-slate-400">No team members yet</p>
+            <p className="text-sm font-medium text-ink-3">No team members yet</p>
           </div>
         )}
       </div>
 
       <button
         onClick={() => setIsInviteModalOpen(true)}
-        className="w-full mt-8 py-4 border-2 border-dashed border-slate-100 rounded-[1.5rem] text-slate-400 text-sm font-black uppercase tracking-widest hover:border-indigo-200 hover:text-indigo-600 hover:bg-indigo-50/30 transition-all cursor-pointer group"
+        className="mt-6 flex h-10 w-full items-center justify-center gap-2 rounded-lg border border-line-strong text-sm font-medium text-ink transition-colors hover:bg-raised"
       >
-        <div className="flex items-center justify-center gap-2">
-          <UserPlus size={18} className="group-hover:scale-110 transition-transform" />
-          Add Member
-        </div>
+        <UserPlus size={16} />
+        Add member
       </button>
 
       <InviteModal

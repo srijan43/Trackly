@@ -3,14 +3,14 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchTasks, selectTask, clearSelectedTask } from '../store/slices/taskSlice';
 import {
   Search,
-  Clock,
-  CheckCircle2,
-  Plus,
-  AlertCircle
+  Plus
 } from 'lucide-react';
+import { format } from 'date-fns';
 import Button from './ui/Button';
 import TaskDetailDrawer from './TaskDetailDrawer';
 import AddTaskModal from './AddTaskModal';
+import Avatar from './ui/Avatar';
+import { getStage } from '../utils/stages';
 
 const ProjectTasks = ({ projectId }) => {
   const dispatch = useDispatch();
@@ -35,68 +35,50 @@ const ProjectTasks = ({ projectId }) => {
 
   const selectedTask = selectedTaskId ? allTasks[selectedTaskId] : null;
 
-  const getPriorityColor = (priority) => {
-    switch (priority) {
-      case 'High': return 'text-rose-600 bg-rose-50 border-rose-100';
-      case 'Medium': return 'text-amber-600 bg-amber-50 border-amber-100';
-      case 'Low': return 'text-emerald-600 bg-emerald-50 border-emerald-100';
-      default: return 'text-slate-600 bg-slate-50 border-slate-100';
-    }
-  };
-
-  const getStatusIcon = (status) => {
-    switch (status) {
-      case 'Done': return <CheckCircle2 size={16} className="text-emerald-500" />;
-      case 'In Progress': return <Clock size={16} className="text-indigo-500" />;
-      case 'Review': return <AlertCircle size={16} className="text-amber-500" />;
-      default: return <div className="w-4 h-4 rounded-full border-2 border-slate-300" />;
-    }
-  };
-
   return (
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4 flex-1 max-w-xl">
           <div className="relative flex-1">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" size={16} />
             <input
               type="text"
-              placeholder="Filter tasks by name, description..."
-              className="w-full pl-12 pr-4 py-3 bg-white border border-slate-200 rounded-[1.25rem] text-sm font-medium focus:outline-none focus:ring-4 focus:ring-indigo-500/5 focus:border-indigo-200 transition-all"
+              placeholder="Search tasks"
+              className="h-10 w-full rounded-lg border border-line-strong bg-surface pl-9 pr-3 text-sm outline-none transition-colors placeholder:text-ink-3 focus:border-lagoon focus:ring-3 focus:ring-lagoon/20"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
           </div>
         </div>
-        <Button variant="primary" size="md" className="rounded-2xl shadow-lg shadow-indigo-100" onClick={() => setIsAddModalOpen(true)}>
+        <Button onClick={() => setIsAddModalOpen(true)}>
           <Plus size={18} className="mr-2" />
-          Add Task
+          New task
         </Button>
       </div>
 
-      <div className="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-surface rounded-2xl border border-line overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-50">
-                <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest text-center w-16">Status</th>
-                <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Task Details</th>
-                <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Assignee</th>
-                <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Priority</th>
-                <th className="px-6 py-5 text-[10px] font-black text-slate-400 uppercase tracking-widest">Due Date</th>
+              <tr className="border-b border-line">
+                <th className="px-6 py-3 text-sm font-normal text-ink-3 w-40">Status</th>
+                <th className="px-6 py-3 text-sm font-normal text-ink-3">Task</th>
+                <th className="px-6 py-3 text-sm font-normal text-ink-3">Assignee</th>
+                <th className="px-6 py-3 text-sm font-normal text-ink-3">Priority</th>
+                <th className="px-6 py-3 text-sm font-normal text-ink-3">Due</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody className="divide-y divide-line">
               {loading && filteredTasks.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="px-6 py-20 text-center text-slate-400 font-medium">Loading project tasks...</td>
+                  <td colSpan="5" className="px-6 py-20 text-center text-ink-3 font-medium">Loading tasks</td>
                 </tr>
               ) : filteredTasks.length === 0 ? (
                 <tr>
                   <td colSpan="5" className="px-6 py-20 text-center">
                     <div className="flex flex-col items-center gap-2">
-                      <p className="text-slate-400 font-medium">No tasks found for this project</p>
-                      <Button variant="ghost" size="sm" onClick={() => setIsAddModalOpen(true)}>Create your first task</Button>
+                      <p className="text-ink-3 font-medium">No tasks here yet</p>
+                      <Button variant="ghost" size="sm" onClick={() => setIsAddModalOpen(true)}>Create a task</Button>
                     </div>
                   </td>
                 </tr>
@@ -104,38 +86,34 @@ const ProjectTasks = ({ projectId }) => {
                 filteredTasks.map((task) => (
                   <tr
                     key={task.id}
-                    className="hover:bg-slate-50/50 transition-colors cursor-pointer group"
+                    className="hover:bg-raised transition-colors cursor-pointer group"
                     onClick={() => dispatch(selectTask(task.id))}
                   >
                     <td className="px-6 py-4">
-                      <div className="flex justify-center">
-                        {getStatusIcon(task.status)}
-                      </div>
+                      <span className="inline-flex items-center gap-2 whitespace-nowrap text-sm text-ink-2">
+                        <span className={`h-2 w-2 rounded-full ${getStage(task.columnId).mark}`} />
+                        {getStage(task.columnId).label}
+                      </span>
                     </td>
                     <td className="px-6 py-4">
                       <div>
-                        <h4 className="text-sm font-bold text-slate-900 mb-1 group-hover:text-indigo-600 transition-colors">{task.title}</h4>
-                        <p className="text-xs text-slate-400 font-medium line-clamp-1">{task.description || 'No description'}</p>
+                        <h4 className="text-sm font-medium text-ink mb-1 ">{task.title}</h4>
+                        {task.description && (
+                          <p className="text-sm text-ink-3 font-medium line-clamp-1">{task.description}</p>
+                        )}
                       </div>
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 bg-indigo-100 rounded-full flex items-center justify-center text-[10px] font-black text-indigo-600">
-                          {task.assignees?.[0]?.username?.charAt(0).toUpperCase() || '?'}
-                        </div>
-                        <span className="text-xs font-bold text-slate-700">{task.assignees?.[0]?.username || 'Unassigned'}</span>
+                        <Avatar name={task.assignees?.[0]?.username} src={task.assignees?.[0]?.avatar} size="sm" />
+                        <span className="text-sm text-ink-2">{task.assignees?.[0]?.username || 'Unassigned'}</span>
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <span className={`px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border ${getPriorityColor(task.priority)}`}>
-                        {task.priority}
-                      </span>
+                      <span className="text-sm text-ink-2">{task.priority}</span>
                     </td>
                     <td className="px-6 py-4">
-                      <div className="flex items-center gap-2 text-slate-500 font-bold text-[11px]">
-                        <Clock size={14} />
-                        {task.dueDate ? new Date(task.dueDate).toLocaleDateString() : 'Set Date'}
-                      </div>
+                      <span className="whitespace-nowrap text-sm text-ink-2">{task.dueDate ? format(new Date(task.dueDate), 'd MMM yyyy') : 'No date'}</span>
                     </td>
                   </tr>
                 ))

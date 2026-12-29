@@ -40,19 +40,18 @@ const Login = () => {
 
   return (
     <AuthLayout
-      title="Welcome Back"
-      subtitle="Sign in to your project workspace to continue"
+      title="Sign in"
+      subtitle="Pick up where your projects left off"
     >
       <form onSubmit={handleLogin} className="space-y-6">
         {error && (
-          <div className="p-3 text-sm font-medium text-rose-500 bg-rose-50 border border-rose-100 rounded-lg">
+          <div className="p-3 text-sm font-medium text-garnet-ink bg-garnet-soft border border-garnet/30 rounded-lg">
             {error}
           </div>
         )}
         <Input
           label="Username"
           type="text"
-          placeholder="username"
           value={formData.username}
           onChange={(e) => setFormData({ ...formData, username: e.target.value })}
           error={validationErrors.username}
@@ -63,7 +62,6 @@ const Login = () => {
           <Input
             label="Password"
             type="password"
-            placeholder="••••••••"
             value={formData.password}
             onChange={(e) => setFormData({ ...formData, password: e.target.value })}
             error={validationErrors.password}
@@ -74,15 +72,15 @@ const Login = () => {
         <Button
           type="submit"
           variant="primary"
-          className="w-full py-4 text-base"
+          className="w-full" size="lg"
           loading={loading}
         >
-          Sign In
+          Sign in
         </Button>
 
-        <p className="text-center text-sm font-medium text-slate-500 pt-4">
+        <p className="text-center text-sm font-medium text-ink-2 pt-4">
           Don't have an account?{' '}
-          <Link to="/register" className="text-indigo-600 font-bold hover:underline">
+          <Link to="/register" className="text-lagoon-ink font-medium hover:underline">
             Create account
           </Link>
         </p>

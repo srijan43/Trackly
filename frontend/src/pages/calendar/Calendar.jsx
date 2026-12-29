@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import MainLayout from '../../layouts/MainLayout';
-import {
-  ChevronLeft,
-  ChevronRight,
-  Clock,
-  CheckCircle2,
-} from 'lucide-react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import Button from '../../components/ui/Button';
+import Segmented from '../../components/ui/Segmented';
+import { STAGES, getStage } from '../../utils/stages';
+import { format } from 'date-fns';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchAssignedTasks } from '../../store/slices/taskSlice';
 
@@ -14,12 +13,19 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
 const DAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const HOURS = Array.from({ length: 15 }, (_, i) => `${String(i + 7).padStart(2, '0')}:00`); // 07:00 – 21:00
 
-function taskColor(task) {
-  if (task.priority === 'High') return 'bg-rose-500';
-  if (task.priority === 'Medium') return 'bg-amber-500';
-  if (task.priority === 'Low') return 'bg-emerald-500';
-  return 'bg-indigo-500';
-}
+const isInHours = (task) => {
+  const hour = new Date(task.dueDate).getHours();
+  return hour >= 7 && hour <= 21;
+};
+
+const TaskChip = ({ task }) => (
+  <div
+    title={`${task.title}, ${getStage(task.columnId).label}${task.project?.name ? `, ${task.project.name}` : ''}`}
+    className={`truncate rounded-md px-2 py-1 text-xs font-medium ${getStage(task.columnId).soft}`}
+  >
+    {task.title}
+  </div>
+);
 
 function buildEventsMap(tasks) {
   const map = {};
@@ -85,7 +91,10 @@ const CalendarPage = () => {
     : view === 'Week'
       ? (() => {
         const days = getWeekDays(currentDate);
-        return `${MONTHS[days[0].getMonth()]} ${days[0].getDate()} – ${days[6].getDate()}, ${days[6].getFullYear()}`;
+        // Name both months when the week crosses into the next one
+        return days[0].getMonth() === days[6].getMonth()
+          ? `${format(days[0], 'd')} – ${format(days[6], 'd MMMM yyyy')}`
+          : `${format(days[0], 'd MMM')} – ${format(days[6], 'd MMM yyyy')}`;
       })()
       : currentDate.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
 
@@ -96,82 +105,51 @@ const CalendarPage = () => {
     day: new Date(year, month, 0).getDate() - startDay + i + 1, current: false
   }));
   const currentMonthDays = Array.from({ length: daysInMonth }, (_, i) => ({ day: i + 1, current: true }));
-  const calendarDays = [...prevMonthDays, ...currentMonthDays];
+  const filled = prevMonthDays.length + currentMonthDays.length;
+  const nextMonthDays = Array.from({ length: (7 - (filled % 7)) % 7 }, (_, i) => ({ day: i + 1, current: false }));
+  const calendarDays = [...prevMonthDays, ...currentMonthDays, ...nextMonthDays];
   const today = new Date();
 
   return (
     <MainLayout>
-      <div className="p-8 space-y-8 h-full flex flex-col">
-        {/* Page header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">Project Calendar</h1>
-            <p className="text-slate-400 dark:text-slate-500 font-medium">Track your deadlines and team milestones</p>
+      <div className="p-8 animate-rise">
+        <div className="mb-6 flex flex-wrap items-center gap-3">
+          <h1 className="mr-auto text-3xl font-medium text-ink">{headerLabel}</h1>
+          <Button variant="secondary" onClick={setToday}>Today</Button>
+          <div className="flex h-10 items-center rounded-lg border border-line-strong bg-surface p-1 text-ink-2">
+            <button onClick={() => navigate(-1)} aria-label={`Previous ${view.toLowerCase()}`} className="flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-raised hover:text-ink">
+              <ChevronLeft size={18} />
+            </button>
+            <button onClick={() => navigate(1)} aria-label={`Next ${view.toLowerCase()}`} className="flex h-8 w-8 items-center justify-center rounded-md transition-colors hover:bg-raised hover:text-ink">
+              <ChevronRight size={18} />
+            </button>
           </div>
+          <Segmented label="Calendar view" options={['Month', 'Week', 'Day']} value={view} onChange={setView} />
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-[3rem] border border-slate-100 dark:border-slate-800 shadow-sm overflow-hidden flex flex-col flex-1 transition-colors">
-          {/* Calendar toolbar */}
-          <div className="p-8 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-            <div className="flex items-center gap-6">
-              <h2 className="text-2xl font-black text-slate-900 dark:text-slate-100 tracking-tight min-w-[220px]">
-                {headerLabel}
-              </h2>
-              <div className="flex bg-slate-100/50 dark:bg-slate-800 p-1 rounded-xl">
-                <button onClick={() => navigate(-1)} className="p-1.5 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-all text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400">
-                  <ChevronLeft size={20} />
-                </button>
-                <button onClick={() => navigate(1)} className="p-1.5 hover:bg-white dark:hover:bg-slate-700 rounded-lg transition-all text-slate-400 dark:text-slate-500 hover:text-indigo-600 dark:hover:text-indigo-400">
-                  <ChevronRight size={20} />
-                </button>
-              </div>
-              <button onClick={setToday} className="text-xs font-black text-indigo-600 dark:text-indigo-400 uppercase tracking-widest hover:underline">
-                Today
-              </button>
-            </div>
-
-            {/* View switcher */}
-            <div className="flex bg-slate-100/50 dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-100 dark:border-slate-700">
-              {['Month', 'Week', 'Day'].map((v) => (
-                <button
-                  key={v}
-                  onClick={() => setView(v)}
-                  className={`px-5 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all ${v === view ? 'bg-white dark:bg-slate-700 text-indigo-600 dark:text-indigo-400 shadow-sm' : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300'}`}
-                >
-                  {v}
-                </button>
-              ))}
-            </div>
-          </div>
-
+        <div className="overflow-hidden rounded-2xl border border-line bg-surface">
           {/* ── MONTH VIEW ── */}
           {view === 'Month' && (
             <>
-              <div className="grid grid-cols-7 border-b border-slate-50 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-800/30">
+              <div className="grid grid-cols-7 border-b border-line">
                 {DAYS_SHORT.map(day => (
-                  <div key={day} className="py-4 text-center text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-[0.2em]">{day}</div>
+                  <div key={day} className="px-3 py-3 text-sm text-ink-3">{day}</div>
                 ))}
               </div>
-              <div className="grid grid-cols-7 flex-1 overflow-y-auto min-h-0">
+              <div className="grid grid-cols-7 gap-px bg-line">
                 {calendarDays.map((item, i) => {
                   const key = `${year}-${String(month).padStart(2, '0')}-${String(item.day).padStart(2, '0')}`;
-                  const dayEvents = events[key] || [];
+                  const dayEvents = item.current ? events[key] || [] : [];
                   const isToday = item.current && item.day === today.getDate() && month === today.getMonth() && year === today.getFullYear();
                   return (
-                    <div key={i} className={`min-h-[140px] border-r border-b border-slate-50 dark:border-slate-800 p-3 group hover:bg-slate-50/50 dark:hover:bg-slate-800/30 transition-colors ${!item.current ? 'bg-slate-50/30 dark:bg-slate-900/30 opacity-40' : ''}`}>
-                      <div className="flex justify-between items-center mb-2">
-                        <span className={`text-sm font-black ${isToday ? 'w-7 h-7 bg-indigo-600 text-white rounded-lg flex items-center justify-center' : 'text-slate-800 dark:text-slate-200'}`}>
-                          {item.day}
-                        </span>
-                        {dayEvents.length > 0 && <div className="w-1.5 h-1.5 rounded-full bg-indigo-400 opacity-60" />}
-                      </div>
-                      <div className="space-y-1.5">
-                        {dayEvents.map((ev, idx) => (
-                          <div key={idx} className={`${taskColor(ev)} p-2 rounded-xl text-white shadow-sm cursor-pointer hover:opacity-90 transition-opacity`}>
-                            <p className="text-[10px] font-black leading-tight mb-0.5 truncate">{ev.title}</p>
-                            <p className="text-[8px] font-bold opacity-70 truncate">{ev.project?.name || 'Task'}</p>
-                          </div>
-                        ))}
+                    <div key={i} className={`min-h-28 min-w-0 p-2 ${item.current ? 'bg-surface' : 'bg-canvas'}`}>
+                      <span className={`mb-1 inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 text-sm ${
+                        isToday ? 'bg-action font-medium text-on-action' : item.current ? 'text-ink' : 'text-ink-3'
+                      }`}>
+                        {item.day}
+                      </span>
+                      <div className="space-y-1">
+                        {dayEvents.map((task) => <TaskChip key={task._id} task={task} />)}
                       </div>
                     </div>
                   );
@@ -185,103 +163,84 @@ const CalendarPage = () => {
             const weekDays = getWeekDays(currentDate);
             return (
               <>
-                <div className="grid grid-cols-8 border-b border-slate-50 dark:border-slate-800 bg-slate-50/30 dark:bg-slate-800/30">
-                  <div className="py-4" />
-                  {weekDays.map((d, i) => {
+                <div className="grid grid-cols-[4.5rem_repeat(7,minmax(0,1fr))] border-b border-line-strong">
+                  <div />
+                  {weekDays.map((d) => {
                     const isToday = d.toDateString() === today.toDateString();
                     return (
-                      <div key={i} className="py-4 text-center">
-                        <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">{DAYS_SHORT[d.getDay()]}</p>
-                        <span className={`text-lg font-black mt-1 inline-flex items-center justify-center w-9 h-9 rounded-xl ${isToday ? 'bg-indigo-600 text-white' : 'text-slate-800 dark:text-slate-200'}`}>
-                          {d.getDate()}
-                        </span>
+                      <div key={d.toDateString()} className="min-h-28 border-l border-line p-2">
+                        <p className="mb-2 flex items-center gap-1.5 text-sm text-ink-3">
+                          {DAYS_SHORT[d.getDay()]}
+                          <span className={`inline-flex h-7 min-w-7 items-center justify-center rounded-full px-1 ${isToday ? 'bg-action font-medium text-on-action' : 'text-ink'}`}>
+                            {d.getDate()}
+                          </span>
+                        </p>
+                        {/* Due dates have no time of day, so most tasks sit up here */}
+                        <div className="space-y-1">
+                          {(events[eventKey(d)] || []).filter((t) => !isInHours(t)).map((t) => <TaskChip key={t._id} task={t} />)}
+                        </div>
                       </div>
                     );
                   })}
                 </div>
-                <div className="overflow-y-auto flex-1 min-h-0">
-                  {HOURS.map((hour) => (
-                    <div key={hour} className="grid grid-cols-8 border-b border-slate-50 dark:border-slate-800 min-h-[60px]">
-                      <div className="px-4 py-3 text-[10px] font-black text-slate-400 dark:text-slate-500 text-right pr-6">{hour}</div>
-                      {weekDays.map((d, di) => {
-                        const key = eventKey(d);
-                        const hourNum = parseInt(hour);
-                        const dayTasks = (events[key] || []).filter(t => {
-                          const due = new Date(t.dueDate);
-                          return due.getHours() === hourNum;
-                        });
-                        return (
-                          <div key={di} className="border-l border-slate-50 dark:border-slate-800 p-1.5 hover:bg-slate-50/40 dark:hover:bg-slate-800/20 transition-colors">
-                            {dayTasks.map((t, ti) => (
-                              <div key={ti} className={`${taskColor(t)} text-white text-[10px] font-black rounded-lg px-2 py-1 mb-1 truncate`}>
-                                {t.title}
-                              </div>
-                            ))}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
+                {HOURS.map((hour) => (
+                  <div key={hour} className="grid min-h-12 grid-cols-[4.5rem_repeat(7,minmax(0,1fr))] border-b border-line last:border-0">
+                    <div className="px-3 py-2 text-right text-xs text-ink-3">{hour}</div>
+                    {weekDays.map((d) => (
+                      <div key={d.toDateString()} className="space-y-1 border-l border-line p-1">
+                        {(events[eventKey(d)] || [])
+                          .filter((t) => new Date(t.dueDate).getHours() === parseInt(hour))
+                          .map((t) => <TaskChip key={t._id} task={t} />)}
+                      </div>
+                    ))}
+                  </div>
+                ))}
               </>
             );
           })()}
 
           {/* ── DAY VIEW ── */}
           {view === 'Day' && (() => {
-            const key = eventKey(currentDate);
-            const dayTasks = events[key] || [];
+            const dayTasks = events[eventKey(currentDate)] || [];
             return (
-              <div className="flex-1 overflow-y-auto min-h-0">
-                {/* All-day banner */}
-                {dayTasks.length > 0 && (
-                  <div className="px-8 py-4 border-b border-slate-50 dark:border-slate-800 bg-indigo-50/50 dark:bg-indigo-950/20">
-                    <p className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest mb-3">Tasks Due Today</p>
-                    <div className="flex flex-wrap gap-3">
-                      {dayTasks.map((t, i) => (
-                        <div key={i} className={`${taskColor(t)} text-white px-3 py-1.5 rounded-xl text-xs font-black flex items-center gap-2`}>
-                          <CheckCircle2 size={12} className="opacity-80" />
-                          {t.title}
-                        </div>
-                      ))}
+              <>
+                <div className="border-b border-line-strong px-6 py-5">
+                  <h2 className="mb-3 text-sm font-medium text-ink">Due this day</h2>
+                  {dayTasks.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {dayTasks.map((t) => <TaskChip key={t._id} task={t} />)}
                     </div>
-                  </div>
-                )}
+                  ) : (
+                    <p className="text-sm text-ink-3">Nothing due</p>
+                  )}
+                </div>
                 {HOURS.map((hour) => {
                   const hourNum = parseInt(hour);
-                  const slotTasks = dayTasks.filter(t => {
-                    const due = new Date(t.dueDate);
-                    return due.getHours() === hourNum;
-                  });
                   const isCurrentHour = today.toDateString() === currentDate.toDateString() && today.getHours() === hourNum;
                   return (
-                    <div key={hour} className={`flex border-b border-slate-50 dark:border-slate-800 min-h-[72px] transition-colors ${isCurrentHour ? 'bg-indigo-50/30 dark:bg-indigo-950/10' : 'hover:bg-slate-50/30 dark:hover:bg-slate-800/20'}`}>
-                      <div className="w-24 px-6 py-4 text-[10px] font-black text-slate-400 dark:text-slate-500 text-right flex-shrink-0 flex items-start justify-end pt-4">
-                        <span className={isCurrentHour ? 'text-indigo-600 dark:text-indigo-400' : ''}>{hour}</span>
-                      </div>
-                      <div className="flex-1 border-l border-slate-100 dark:border-slate-800 p-3 flex flex-wrap gap-2 items-start">
-                        {isCurrentHour && (
-                          <div className="w-full h-0.5 bg-indigo-500 rounded-full mb-2 relative">
-                            <div className="absolute -top-1.5 -left-1.5 w-3 h-3 bg-indigo-500 rounded-full" />
-                          </div>
-                        )}
-                        {slotTasks.map((t, i) => (
-                          <div key={i} className={`${taskColor(t)} text-white px-3 py-2 rounded-xl text-xs font-black flex items-center gap-2 shadow-sm`}>
-                            <Clock size={12} className="opacity-80 flex-shrink-0" />
-                            <div>
-                              <p className="leading-none">{t.title}</p>
-                              {t.project?.name && <p className="text-[9px] opacity-70 mt-0.5">{t.project.name}</p>}
-                            </div>
-                          </div>
-                        ))}
+                    <div key={hour} className="flex min-h-14 border-b border-line last:border-0">
+                      <div className={`w-20 flex-shrink-0 px-4 py-2 text-right text-xs ${isCurrentHour ? 'font-medium text-lagoon-ink' : 'text-ink-3'}`}>{hour}</div>
+                      <div className={`flex flex-1 flex-wrap items-start gap-2 border-l p-2 ${isCurrentHour ? 'border-lagoon bg-lagoon-soft' : 'border-line'}`}>
+                        {dayTasks
+                          .filter((t) => new Date(t.dueDate).getHours() === hourNum)
+                          .map((t) => <TaskChip key={t._id} task={t} />)}
                       </div>
                     </div>
                   );
                 })}
-              </div>
+              </>
             );
           })()}
         </div>
+
+        <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink-2">
+          {STAGES.map((stage) => (
+            <li key={stage.id} className="flex items-center gap-2">
+              <span className={`h-2 w-2 rounded-full ${stage.mark}`} />
+              {stage.label}
+            </li>
+          ))}
+        </ul>
       </div>
     </MainLayout>
   );

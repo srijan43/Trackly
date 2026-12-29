@@ -116,6 +116,8 @@ const authSlice = createSlice({
         state.loading = false;
         state.user = action.payload;
         state.error = null;
+        const token = localStorage.getItem('accessToken');
+        if (token) connectSocket(token);
       })
       .addCase(register.rejected, (state, action) => {
         state.loading = false;

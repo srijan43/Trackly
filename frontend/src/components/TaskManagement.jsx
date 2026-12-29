@@ -75,7 +75,7 @@ const TaskManagement = () => {
   };
 
   return (
-    <div className="flex bg-slate-50 min-h-screen text-slate-900 font-sans">
+    <div className="flex bg-canvas min-h-screen text-ink font-sans">
       <Sidebar />
       <div className="flex-1 flex flex-col min-w-0">
         <Navbar />

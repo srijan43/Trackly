@@ -68,6 +68,12 @@ const projectSlice = createSlice({
         state.loading = false;
         state.items = action.payload;
       })
+      .addCase(fetchProjectById.pending, (state) => {
+        state.error = null;
+      })
+      .addCase(fetchProjectById.rejected, (state, action) => {
+        state.error = action.payload || 'Failed to load project';
+      })
       .addCase(fetchProjectById.fulfilled, (state, action) => {
         state.loading = false;
         state.currentProject = action.payload;

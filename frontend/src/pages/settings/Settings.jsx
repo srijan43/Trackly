@@ -5,19 +5,33 @@ import { updateProfile, changePassword, updateNotificationPreferencesThunk, clea
 import MainLayout from '../../layouts/MainLayout';
 import Button from '../../components/ui/Button';
 import Input from '../../components/ui/Input';
-import {
-  User,
-  Lock,
-  Bell,
-  Palette,
-  ShieldCheck,
-  Camera,
-  Mail,
-  Globe,
-  Check,
-  Briefcase,
-  Type
-} from 'lucide-react';
+import { User, Lock, Bell, Palette, Check } from 'lucide-react';
+import Avatar from '../../components/ui/Avatar';
+import Field from '../../components/ui/Field';
+import Toggle from '../../components/ui/Toggle';
+
+const NOTIFICATION_OPTIONS = [
+  { id: 'assignments', label: 'Assignments', desc: 'Someone assigns a task to you' },
+  { id: 'comments', label: 'Comments', desc: 'Someone comments on a task assigned to you' },
+  { id: 'statusChanges', label: 'Status changes', desc: 'A task moves to another stage' },
+  { id: 'invites', label: 'Invitations', desc: 'You are added to a project' },
+  { id: 'reminders', label: 'Deadlines', desc: 'A due date is coming up' },
+];
+
+// Each option previews its own theme, whichever one is active
+const THEME_OPTIONS = [
+  { id: 'light', label: 'Light', page: '#f5f6f6', card: '#ffffff', text: '#cdd4d6', rail: '#0b2f36' },
+  { id: 'dark', label: 'Dark', page: '#121415', card: '#1a1d1e', text: '#3b4244', rail: '#0c1c20' },
+];
+
+const Section = ({ title, subtitle, children, actions }) => (
+  <section className="animate-rise">
+    <h2 className="text-xl font-medium text-ink">{title}</h2>
+    <p className="mt-1 mb-8 text-sm text-ink-2">{subtitle}</p>
+    {children}
+    {actions && <div className="mt-8 flex justify-end gap-3 border-t border-line pt-6">{actions}</div>}
+  </section>
+);
 
 const Settings = () => {
   const [activeTab, setActiveTab] = useState('Profile');
@@ -100,7 +114,7 @@ const Settings = () => {
   const saveProfile = async () => {
     const resultAction = await dispatch(updateProfile(profileData));
     if (updateProfile.fulfilled.match(resultAction)) {
-      setMessage({ type: 'success', text: 'Profile updated successfully' });
+      setMessage({ type: 'success', text: 'Profile updated' });
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
     }
   };
@@ -118,10 +132,10 @@ const Settings = () => {
     const result = await dispatch(uploadAvatarThunk(formData));
     setAvatarUploading(false);
     if (uploadAvatarThunk.fulfilled.match(result)) {
-      setMessage({ type: 'success', text: 'Avatar updated!' });
+      setMessage({ type: 'success', text: 'Photo updated' });
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
     } else {
-      setMessage({ type: 'error', text: 'Avatar upload failed' });
+      setMessage({ type: 'error', text: 'The photo was not uploaded' });
       setAvatarPreview(null);
     }
     // Reset file input so same file can be re-selected
@@ -138,7 +152,7 @@ const Settings = () => {
       newPassword: securityData.newPassword
     }));
     if (changePassword.fulfilled.match(resultAction)) {
-      setMessage({ type: 'success', text: 'Password updated successfully' });
+      setMessage({ type: 'success', text: 'Password updated' });
       setSecurityData({ oldPassword: '', newPassword: '', confirmPassword: '' });
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
     }
@@ -147,7 +161,7 @@ const Settings = () => {
   const saveNotificationPrefs = async () => {
     const response = await dispatch(updateNotificationPreferencesThunk(notificationPrefs));
     if (updateNotificationPreferencesThunk.fulfilled.match(response)) {
-      setMessage({ type: 'success', text: 'Notification preferences updated' });
+      setMessage({ type: 'success', text: 'Notifications updated' });
       setTimeout(() => setMessage({ type: '', text: '' }), 3000);
     }
   };
@@ -159,290 +173,167 @@ const Settings = () => {
     { name: 'Appearance', icon: Palette },
   ];
 
-  const AppearanceOption = ({ theme, label, description }) => (
-    <button
-      onClick={() => dispatch(setTheme(theme))}
-      className={`
-        flex flex-col text-left p-6 rounded-[2rem] border-2 transition-all group
-        ${currentTheme === theme
-          ? 'border-indigo-600 bg-indigo-50/50 dark:bg-indigo-950/20'
-          : 'border-slate-100 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-indigo-200 dark:hover:border-indigo-800'}
-      `}
-    >
-      <div className="flex items-center justify-between mb-4">
-        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${theme === 'dark' ? 'bg-slate-800 text-slate-100' : 'bg-slate-100 text-slate-900 border border-slate-200'}`}>
-          <Palette size={20} />
-        </div>
-        {currentTheme === theme && (
-          <div className="w-6 h-6 bg-indigo-600 rounded-full flex items-center justify-center text-white">
-            <Check size={14} strokeWidth={3} />
-          </div>
-        )}
-      </div>
-      <h4 className="font-black text-slate-900 dark:text-slate-100 mb-1">{label}</h4>
-      <p className="text-xs font-medium text-slate-400 dark:text-slate-500">{description}</p>
-    </button>
-  );
-
-  const activeTabIcon = tabs.find(t => t.name === activeTab)?.icon || Palette;
-
   return (
     <MainLayout>
-      <div className="max-w-5xl mx-auto p-8 space-y-8">
-        <div className="flex justify-between items-end">
-          <div>
-            <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight">Settings</h1>
-            <p className="text-slate-400 dark:text-slate-500 font-medium">Manage your personal preferences and account security</p>
-          </div>
+      <div className="mx-auto max-w-5xl p-8">
+        <div className="mb-8 flex min-h-10 items-center justify-between gap-4">
+          <h1 className="text-3xl font-medium text-ink">Settings</h1>
           {message.text && (
-            <div className={`px-4 py-2 rounded-xl text-xs font-bold animate-in fade-in slide-in-from-top-2 ${message.type === 'success' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-rose-50 text-rose-600 border border-rose-100'}`}>
+            <p role="status" className={`rounded-lg px-4 py-2 text-sm animate-rise ${message.type === 'success' ? 'bg-lagoon-soft text-lagoon-ink' : 'bg-garnet-soft text-garnet-ink'}`}>
               {message.text}
-            </div>
+            </p>
           )}
         </div>
 
-        <div className="flex flex-col lg:flex-row gap-8">
-          {/* Sidebar Tabs */}
-          <div className="lg:w-64 space-y-1">
+        <div className="flex flex-col gap-8 lg:flex-row">
+          <div className="flex gap-1 overflow-x-auto lg:w-48 lg:flex-shrink-0 lg:flex-col">
             {tabs.map((tab) => (
               <button
                 key={tab.name}
                 onClick={() => setActiveTab(tab.name)}
-                className={`
-                  w-full flex items-center gap-3 px-6 py-4 rounded-2xl text-[13px] font-black tracking-tight transition-all
-                  ${activeTab === tab.name
-                    ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100 dark:shadow-indigo-900/20'
-                    : 'text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300 hover:bg-white dark:hover:bg-slate-800'}
-                `}
+                aria-pressed={activeTab === tab.name}
+                className={`flex h-9 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors ${
+                  activeTab === tab.name ? 'bg-raised text-ink' : 'text-ink-2 hover:bg-raised hover:text-ink'
+                }`}
               >
-                <tab.icon size={18} />
+                <tab.icon size={18} strokeWidth={1.75} />
                 {tab.name}
               </button>
             ))}
           </div>
 
-          {/* Content Area */}
-          <div className="flex-1 bg-white dark:bg-slate-900 rounded-[3rem] border border-slate-100 dark:border-slate-800 shadow-sm p-10 transition-colors">
+          <div className="min-w-0 flex-1 rounded-2xl border border-line bg-surface p-8">
             {activeTab === 'Profile' && (
-              <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <div className="flex items-center gap-8">
-                  <div className="relative group">
-                    {/* Hidden file input */}
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleAvatarFileChange}
+              <Section
+                title="Profile"
+                subtitle="Your teammates see this next to your tasks and messages"
+                actions={
+                  <>
+                    <Button variant="secondary" onClick={() => user && setProfileData({
+                      username: user.username || '',
+                      email: user.email || '',
+                      bio: user.bio || '',
+                      location: user.location || '',
+                      jobTitle: user.jobTitle || ''
+                    })}>Cancel</Button>
+                    <Button onClick={saveProfile} loading={loading}>Save profile</Button>
+                  </>
+                }
+              >
+                <div className="mb-8 flex items-center gap-5">
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleAvatarFileChange}
+                  />
+                  <Avatar
+                    name={user?.username}
+                    src={avatarPreview || user?.avatar}
+                    size="xl"
+                    className={avatarUploading ? 'opacity-50' : ''}
+                  />
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="secondary" loading={avatarUploading} onClick={() => fileInputRef.current?.click()}>Change photo</Button>
+                    {avatarPreview && (
+                      <Button size="sm" variant="ghost" onClick={() => setAvatarPreview(null)}>Remove</Button>
+                    )}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                  <Input label="Username" name="username" value={profileData.username} onChange={handleProfileChange} />
+                  <Input label="Job title" name="jobTitle" value={profileData.jobTitle} onChange={handleProfileChange} />
+                  <Input label="Email" name="email" value={profileData.email} onChange={handleProfileChange} />
+                  <Input label="Location" name="location" value={profileData.location} onChange={handleProfileChange} />
+                </div>
+
+                <div className="mt-5">
+                  <Field label="Bio">
+                    <textarea
+                      name="bio"
+                      className="field h-28 resize-none py-2.5"
+                      placeholder="What you work on"
+                      value={profileData.bio}
+                      onChange={handleProfileChange}
                     />
-                    <div className="w-32 h-32 rounded-[2.5rem] bg-gradient-to-tr from-indigo-500 to-purple-500 flex items-center justify-center text-white font-black text-3xl shadow-2xl overflow-hidden">
-                      {avatarPreview ? (
-                        <img src={avatarPreview} alt="avatar preview" className="w-full h-full object-cover" />
-                      ) : user?.avatar ? (
-                        <img src={user.avatar} alt="avatar" className="w-full h-full object-cover" />
-                      ) : (
-                        <span>{user?.username?.[0]?.toUpperCase() || 'U'}</span>
-                      )}
-                      {avatarUploading && (
-                        <div className="absolute inset-0 bg-black/40 rounded-[2.5rem] flex items-center justify-center">
-                          <div className="h-8 w-8 animate-spin rounded-full border-4 border-white border-t-transparent" />
-                        </div>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => fileInputRef.current?.click()}
-                      className="absolute -bottom-2 -right-2 p-3 bg-white dark:bg-slate-800 border border-slate-100 dark:border-slate-700 rounded-2xl shadow-xl text-indigo-600 dark:text-indigo-400 hover:scale-110 transition-all"
-                    >
-                      <Camera size={20} />
-                    </button>
-                  </div>
-                  <div>
-                    <h3 className="text-xl font-black text-slate-900 dark:text-slate-100 mb-1">{user?.username}</h3>
-                    <p className="text-slate-400 dark:text-slate-500 font-medium mb-4">{user?.jobTitle || 'No Title'} @ Trackly</p>
-                    <div className="flex gap-2">
-                      <Button size="sm" variant="outline" onClick={() => fileInputRef.current?.click()}>Change Photo</Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        className="text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30"
-                        onClick={() => { setAvatarPreview(null); }}
-                      >Remove</Button>
-                    </div>
-                  </div>
+                  </Field>
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <Input
-                    label="Username"
-                    name="username"
-                    value={profileData.username}
-                    onChange={handleProfileChange}
-                    icon={Type}
-                  />
-                  <Input
-                    label="Job Title"
-                    name="jobTitle"
-                    value={profileData.jobTitle}
-                    onChange={handleProfileChange}
-                    icon={Briefcase}
-                  />
-                  <Input
-                    label="Email Address"
-                    name="email"
-                    value={profileData.email}
-                    onChange={handleProfileChange}
-                    icon={Mail}
-                  />
-                  <Input
-                    label="Location"
-                    name="location"
-                    value={profileData.location}
-                    onChange={handleProfileChange}
-                    icon={Globe}
-                  />
-                </div>
-
-                <div>
-                  <label className="text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest ml-1 mb-2 block">Bio</label>
-                  <textarea
-                    name="bio"
-                    className="w-full h-32 px-4 py-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 rounded-[1.5rem] text-sm focus:ring-4 focus:ring-indigo-500/10 focus:border-indigo-500 dark:focus:border-indigo-400 focus:bg-white dark:focus:bg-slate-800 transition-all outline-none dark:text-slate-200"
-                    placeholder="Tell us about yourself..."
-                    value={profileData.bio}
-                    onChange={handleProfileChange}
-                  />
-                </div>
-
-                <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-                  <Button variant="secondary" onClick={() => user && setProfileData({
-                    username: user.username,
-                    email: user.email,
-                    bio: user.bio,
-                    location: user.location,
-                    jobTitle: user.jobTitle
-                  })}>Cancel</Button>
-                  <Button variant="primary" className="px-10" onClick={saveProfile} disabled={loading}>
-                    {loading ? 'Saving...' : 'Save Changes'}
-                  </Button>
-                </div>
-              </div>
+              </Section>
             )}
 
             {activeTab === 'Security' && (
-              <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <div>
-                  <h3 className="text-xl font-black text-slate-900 dark:text-slate-100 mb-1">Security</h3>
-                  <p className="text-slate-400 dark:text-slate-500 font-medium">Update your password to keep your account secure</p>
+              <Section
+                title="Password"
+                subtitle="Use at least 6 characters"
+                actions={
+                  <>
+                    <Button variant="secondary" onClick={() => setSecurityData({ oldPassword: '', newPassword: '', confirmPassword: '' })}>Cancel</Button>
+                    <Button onClick={updatePassword} loading={loading}>Change password</Button>
+                  </>
+                }
+              >
+                <div className="max-w-sm space-y-5">
+                  <Input type="password" label="Current password" name="oldPassword" autoComplete="current-password" value={securityData.oldPassword} onChange={handleSecurityChange} />
+                  <Input type="password" label="New password" name="newPassword" autoComplete="new-password" value={securityData.newPassword} onChange={handleSecurityChange} />
+                  <Input type="password" label="Repeat new password" name="confirmPassword" autoComplete="new-password" value={securityData.confirmPassword} onChange={handleSecurityChange} />
                 </div>
-
-                <div className="space-y-6 max-w-xl">
-                  <Input
-                    type="password"
-                    label="Old Password"
-                    name="oldPassword"
-                    value={securityData.oldPassword}
-                    onChange={handleSecurityChange}
-                    icon={Lock}
-                  />
-                  <Input
-                    type="password"
-                    label="New Password"
-                    name="newPassword"
-                    value={securityData.newPassword}
-                    onChange={handleSecurityChange}
-                    icon={ShieldCheck}
-                  />
-                  <Input
-                    type="password"
-                    label="Confirm New Password"
-                    name="confirmPassword"
-                    value={securityData.confirmPassword}
-                    onChange={handleSecurityChange}
-                    icon={ShieldCheck}
-                  />
-                </div>
-
-                <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-                  <Button variant="secondary" onClick={() => setSecurityData({ oldPassword: '', newPassword: '', confirmPassword: '' })}>Cancel</Button>
-                  <Button variant="primary" className="px-10" onClick={updatePassword} disabled={loading}>
-                    {loading ? 'Updating...' : 'Change Password'}
-                  </Button>
-                </div>
-              </div>
+              </Section>
             )}
 
             {activeTab === 'Notifications' && (
-              <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <div>
-                  <h3 className="text-xl font-black text-slate-900 dark:text-slate-100 mb-1">Notification Preferences</h3>
-                  <p className="text-slate-400 dark:text-slate-500 font-medium">Control which notifications you receive and share</p>
-                </div>
-
-                <div className="space-y-4">
-                  {[
-                    { id: 'assignments', label: 'Task Assignments', desc: 'When someone assigns a new task to you' },
-                    { id: 'comments', label: 'New Comments', desc: 'When someone comments on your assigned tasks' },
-                    { id: 'statusChanges', label: 'Status Updates', desc: 'When task status changes in your projects' },
-                    { id: 'invites', label: 'Team Invitations', desc: 'When you are invited to a new project' },
-                    { id: 'reminders', label: 'Deadline Reminders', desc: 'Notifications for upcoming task deadlines' }
-                  ].map((pref) => (
-                    <div key={pref.id} className="flex items-center justify-between p-6 bg-slate-50 dark:bg-slate-800/50 rounded-3xl border border-slate-100 dark:border-slate-800 transition-all hover:border-indigo-100 dark:hover:border-indigo-900/40">
+              <Section
+                title="Notifications"
+                subtitle="Choose what Trackly tells you about"
+                actions={
+                  <>
+                    <Button variant="secondary" onClick={() => user?.notificationPreferences && setNotificationPrefs(user.notificationPreferences)}>Cancel</Button>
+                    <Button onClick={saveNotificationPrefs} loading={loading}>Save notifications</Button>
+                  </>
+                }
+              >
+                <ul className="divide-y divide-line">
+                  {NOTIFICATION_OPTIONS.map((pref) => (
+                    <li key={pref.id} className="flex items-center justify-between gap-6 py-4 first:pt-0 last:pb-0">
                       <div>
-                        <h4 className="text-sm font-black text-slate-900 dark:text-slate-100 mb-0.5">{pref.label}</h4>
-                        <p className="text-xs text-slate-400 dark:text-slate-500 font-medium">{pref.desc}</p>
+                        <h3 className="text-sm font-medium text-ink">{pref.label}</h3>
+                        <p className="mt-0.5 text-sm text-ink-3">{pref.desc}</p>
                       </div>
-                      <button
-                        onClick={() => handleNotificationToggle(pref.id)}
-                        className={`w-12 h-6 rounded-full transition-all relative ${notificationPrefs[pref.id] ? 'bg-indigo-600' : 'bg-slate-200 dark:bg-slate-700'}`}
-                      >
-                        <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${notificationPrefs[pref.id] ? 'left-7' : 'left-1'}`} />
-                      </button>
-                    </div>
+                      <Toggle label={pref.label} checked={notificationPrefs[pref.id]} onChange={() => handleNotificationToggle(pref.id)} />
+                    </li>
                   ))}
-                </div>
-
-                <div className="flex justify-end gap-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-                  <Button variant="secondary" onClick={() => user?.notificationPreferences && setNotificationPrefs(user.notificationPreferences)}>Cancel</Button>
-                  <Button variant="primary" className="px-10" onClick={saveNotificationPrefs} disabled={loading}>
-                    {loading ? 'Saving...' : 'Save Preferences'}
-                  </Button>
-                </div>
-              </div>
+                </ul>
+              </Section>
             )}
 
             {activeTab === 'Appearance' && (
-              <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <div>
-                  <h3 className="text-xl font-black text-slate-900 dark:text-slate-100 mb-1">Appearance</h3>
-                  <p className="text-slate-400 dark:text-slate-500 font-medium">Customize how Trackly looks on your device</p>
+              <Section title="Appearance" subtitle="Saved on this device">
+                <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+                  {THEME_OPTIONS.map((option) => (
+                    <button
+                      key={option.id}
+                      onClick={() => dispatch(setTheme(option.id))}
+                      aria-pressed={currentTheme === option.id}
+                      className={`overflow-hidden rounded-2xl border text-left transition-colors ${currentTheme === option.id ? 'border-lagoon' : 'border-line hover:border-line-strong'}`}
+                    >
+                      <svg viewBox="0 0 240 120" className="on-rail block w-full" aria-hidden="true">
+                        <rect width="240" height="120" fill={option.page} />
+                        <rect width="48" height="120" fill={option.rail} />
+                        <rect x="64" y="16" width="160" height="88" rx="8" fill={option.card} />
+                        <rect x="80" y="32" width="72" height="8" rx="4" fill={option.text} />
+                        <rect x="80" y="72" width="56" height="6" rx="3" fill="var(--lagoon)" />
+                        <rect x="138" y="72" width="20" height="6" rx="3" fill="var(--garnet)" />
+                        <rect x="160" y="72" width="32" height="6" rx="3" fill="var(--marigold)" />
+                      </svg>
+                      <span className="flex h-12 items-center justify-between border-t border-line px-4 text-sm font-medium text-ink">
+                        {option.label}
+                        {currentTheme === option.id && <Check size={16} className="text-lagoon-ink" />}
+                      </span>
+                    </button>
+                  ))}
                 </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <AppearanceOption
-                    theme="light"
-                    label="Light Mode"
-                    description="Standard bright interface"
-                  />
-                  <AppearanceOption
-                    theme="dark"
-                    label="Dark Mode"
-                    description="Easier on the eyes in low light"
-                  />
-                </div>
-              </div>
-            )}
-
-            {activeTab !== 'Profile' && activeTab !== 'Appearance' && activeTab !== 'Security' && activeTab !== 'Notifications' && (
-              <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
-                <div className="w-16 h-16 bg-slate-50 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-300 dark:text-slate-600">
-                  {React.createElement(activeTabIcon, { size: 32 })}
-                </div>
-                <h3 className="text-lg font-black text-slate-900 dark:text-slate-100">{activeTab} Settings</h3>
-                <p className="text-slate-400 dark:text-slate-500 font-medium max-w-xs">
-                  This module is currently being optimized for your experience.
-                </p>
-              </div>
+              </Section>
             )}
           </div>
         </div>

@@ -9,20 +9,20 @@ const Button = ({
   disabled = false,
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center rounded-xl font-bold transition-all duration-200 active:scale-95 disabled:opacity-50 disabled:pointer-events-none';
+  const baseStyles = 'inline-flex items-center justify-center whitespace-nowrap rounded-lg font-medium transition-[background-color,border-color,color,transform] duration-150 ease-track active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none';
 
   const variants = {
-    primary: 'bg-indigo-600 text-white shadow-md shadow-indigo-100 hover:bg-indigo-700',
-    secondary: 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-50',
-    outline: 'bg-transparent text-indigo-600 border-2 border-indigo-600 hover:bg-indigo-50',
-    ghost: 'bg-transparent text-slate-500 hover:bg-slate-100 hover:text-slate-800',
-    danger: 'bg-rose-500 text-white hover:bg-rose-600 shadow-md shadow-rose-100',
+    primary: 'bg-action text-on-action hover:bg-action-hover',
+    secondary: 'bg-surface text-ink border border-line-strong hover:bg-raised',
+    outline: 'bg-transparent text-lagoon-ink border border-line-strong hover:bg-lagoon-soft',
+    ghost: 'bg-transparent text-ink-2 hover:bg-raised hover:text-ink',
+    danger: 'bg-garnet text-white hover:opacity-90',
   };
 
   const sizes = {
-    sm: 'px-3 py-1.5 text-xs',
-    md: 'px-5 py-2.5 text-sm',
-    lg: 'px-8 py-3 text-base',
+    sm: 'h-8 px-3 text-sm',
+    md: 'h-10 px-4 text-sm',
+    lg: 'h-12 px-6 text-base',
   };
 
   return (
@@ -32,7 +32,7 @@ const Button = ({
       {...props}
     >
       {loading ? (
-        <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+        <span className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
       ) : null}
       {children}
     </button>

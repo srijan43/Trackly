@@ -1,3 +1,164 @@
 @import "tailwindcss";
 
-@variant dark (&:where(.dark, .dark *));
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Trackly palette: three colours, each with one meaning.
+ *   lagoon   = done, and the primary action
+ *   garnet   = in review, overdue, destructive
+ *   marigold = in progress, due soon
+ * Everything else is a neutral. Change a colour here and it changes everywhere.
+ *
+ * For each colour: the plain name is for marks (bars, dots), -ink is for text,
+ * -soft is for tinted backgrounds. Marks were checked for colour-blind separation.
+ */
+:root {
+  color-scheme: light;
+
+  --canvas: #f5f6f6;
+  --surface: #ffffff;
+  --raised: #edf0f0;
+  --line: rgb(18 32 35 / 0.09);
+  --line-strong: rgb(18 32 35 / 0.17);
+  --ink: #142024;
+  --ink-2: #475357;
+  --ink-3: #5f6b6f;
+
+  --lagoon: #0c919f;
+  --lagoon-ink: #0a6470;
+  --lagoon-soft: #e1f0f2;
+  --garnet: #951b43;
+  --garnet-ink: #8a1a3f;
+  --garnet-soft: #f8e6ec;
+  --marigold: #d9951d;
+  --marigold-ink: #7a5206;
+  --marigold-soft: #fbf0db;
+  --todo: #b7c1c3;
+
+  --action: #0a6470;
+  --action-hover: #084f59;
+  --on-action: #ffffff;
+
+  --rail: #0b2f36;
+  --float: 0 1px 2px rgb(10 30 34 / 0.06), 0 12px 32px rgb(10 30 34 / 0.12);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --canvas: #121415;
+  --surface: #1a1d1e;
+  --raised: #25292a;
+  --line: rgb(236 239 239 / 0.09);
+  --line-strong: rgb(236 239 239 / 0.17);
+  --ink: #eceff0;
+  --ink-2: #a8b0b2;
+  --ink-3: #8b9597;
+
+  --lagoon: #2ca4b0;
+  --lagoon-ink: #6ccbd4;
+  --lagoon-soft: #15323a;
+  --garnet: #d83f66;
+  --garnet-ink: #f08ca6;
+  --garnet-soft: #3a1f29;
+  --marigold: #cf8c03;
+  --marigold-ink: #e9b95a;
+  --marigold-soft: #352a17;
+  --todo: #515a5c;
+
+  --action: #2ca4b0;
+  --action-hover: #46b6c1;
+  --on-action: #06262b;
+
+  --rail: #0c1c20;
+  --float: 0 16px 40px rgb(0 0 0 / 0.45);
+}
+
+/* The deep panel looks the same in both themes, so it always uses the dark marks. */
+.on-rail {
+  --lagoon: #2ca4b0;
+  --garnet: #d83f66;
+  --marigold: #cf8c03;
+  --todo: #4d6b71;
+}
+
+@theme inline {
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-lagoon: var(--lagoon);
+  --color-lagoon-ink: var(--lagoon-ink);
+  --color-lagoon-soft: var(--lagoon-soft);
+  --color-garnet: var(--garnet);
+  --color-garnet-ink: var(--garnet-ink);
+  --color-garnet-soft: var(--garnet-soft);
+  --color-marigold: var(--marigold);
+  --color-marigold-ink: var(--marigold-ink);
+  --color-marigold-soft: var(--marigold-soft);
+  --color-todo: var(--todo);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-on-action: var(--on-action);
+  --color-rail: var(--rail);
+  --color-rail-ink: #e8f2f3;
+  --color-rail-2: #a5c3c7;
+
+  --radius-lg: 0.625rem;
+  --shadow-float: var(--float);
+  --ease-track: cubic-bezier(0.22, 1, 0.36, 1);
+  --animate-rise: rise 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  --animate-draw: draw 1100ms cubic-bezier(0.22, 1, 0.36, 1) both;
+
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  @keyframes draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+}
+
+@utility field {
+  @apply h-10 w-full rounded-lg border border-line-strong bg-surface px-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-3 focus:border-lagoon focus:ring-3 focus:ring-lagoon/20 disabled:opacity-50;
+}
+
+@layer base {
+  html {
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  body {
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  * {
+    scrollbar-width: thin;
+  }
+  button:not(:disabled), select, [role="button"] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--lagoon);
+    outline-offset: 2px;
+  }
+  /* Fields show focus with their own border and ring */
+  input:focus-visible, textarea:focus-visible, select:focus-visible {
+    outline: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}

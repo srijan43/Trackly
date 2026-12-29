@@ -41,19 +41,19 @@ const ProjectBoard = ({ projectId }) => {
       <div className="flex items-center justify-between">
         <div />
         <Button variant="primary" size="md" onClick={() => setIsAddModalOpen(true)}>
-          <Plus size={18} className="mr-2" />
-          Add Task
+          <Plus size={16} className="mr-2" />
+          New task
         </Button>
       </div>
 
       <div className="flex-1 overflow-x-auto min-h-[500px]">
         {loading ? (
           <div className="flex items-center justify-center h-64">
-            <div className="h-10 w-10 animate-spin rounded-full border-4 border-indigo-600 border-t-transparent"></div>
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-lagoon border-t-transparent"></div>
           </div>
         ) : (
           <DragDropContext onDragEnd={onDragEnd}>
-            <div className="flex gap-6 h-full items-start">
+            <div className="flex gap-5 h-full items-start">
               {columnOrder.map((columnId) => {
                 const column = columns[columnId];
                 return (
