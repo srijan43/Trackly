@@ -1,6 +1,9 @@
 import { io } from "socket.io-client";
 
-const SOCKET_URL = import.meta.env.VITE_API_URL || "http://localhost:5001";
+// In production the backend serves this page, so the socket is on the same address
+const SOCKET_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.DEV ? "http://localhost:5001" : window.location.origin);
 
 let socket = null;
 

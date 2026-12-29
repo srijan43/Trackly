@@ -149,6 +149,18 @@ This script elevates an existing user to the `Admin` role.
 
 ---
 
+## Deploy to Render
+
+`render.yaml` describes one web service. It builds the frontend, and the backend serves it, so the site, API and live chat share one address.
+
+1. In Render, choose **New > Blueprint** and connect this repository.
+2. Pick the branch to deploy.
+3. Enter `MONGODB_URI`, the three `CLOUDINARY_*` values and `GEMINI_API_KEY`. Render creates `JWT_SECRET` itself.
+
+The service `name` in `render.yaml` sets the link. If you add a custom domain, set `CORS_ORIGIN` to its full address, for example `https://trackly.example.com`.
+
+---
+
 ## 🔌 Environment Variables
 
 ### Backend (`backend/.env`)

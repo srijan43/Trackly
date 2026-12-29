@@ -21,9 +21,15 @@ dotenv.config({ path: "./.env" });
 const app = express();
 const httpServer = createServer(app);
 
-const allowedOrigins = (process.env.CORS_ORIGIN || process.env.FRONTEND_URL || "http://localhost:5173,http://localhost:5174")
+// Render sets RENDER_EXTERNAL_URL to this service's own address
+const allowedOrigins = [
+  process.env.CORS_ORIGIN || process.env.FRONTEND_URL || "http://localhost:5173,http://localhost:5174",
+  process.env.RENDER_EXTERNAL_URL || "",
+]
+  .join(",")
   .split(",")
-  .map((o) => o.trim().replace(/\/$/, ""));
+  .map((o) => o.trim().replace(/\/$/, ""))
+  .filter(Boolean);
 
 // ─── CORS ────────────────────────────────────────────────────────────────────
 app.use(cors({
@@ -67,6 +73,21 @@ app.use("/api/v1/admin",         adminRouter);
 app.use("/api/v1/attachments",   attachmentRouter);
 app.use("/api/v1/chat",          chatRouter);
 app.use("/api/v1/ai",            aiRouter);
+
+// ─── Website ──────────────────────────────────────────────────────────────────
+// In production this service also serves the built frontend, so both share one
+// address. Without a build (local development) Vite serves the frontend instead.
+const websiteDir = path.resolve("../frontend/dist");
+if (fs.existsSync(path.join(websiteDir, "index.html"))) {
+  // Built files have a hash in their name, so browsers can keep them
+  app.use("/assets", express.static(path.join(websiteDir, "assets"), { immutable: true, maxAge: "1y", fallthrough: false }));
+  app.use(express.static(websiteDir));
+  // Any other page address is handled by React Router
+  app.use((req, res, next) => {
+    if (req.method !== "GET" || req.path.startsWith("/api/") || req.path.startsWith("/uploads/")) return next();
+    res.sendFile(path.join(websiteDir, "index.html"));
+  });
+}
 
 // ─── Socket.IO ────────────────────────────────────────────────────────────────
 const io = new SocketIO(httpServer, {
