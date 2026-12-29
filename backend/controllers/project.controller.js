@@ -199,6 +199,7 @@ export const removeMemberFromProject = async (req, res) => {
 
   project.members = project.members.filter(id => id.toString() !== userId);
   await project.save();
+  await req.app.locals.revokeProjectAccess?.(userId, projectId);
 
   const updatedProject = await Project.findById(projectId).populate("owner members", "username email avatar");
 

@@ -1,6 +1,7 @@
 import { User } from "../models/user.model.js";
 import { Project } from "../models/project.model.js";
 import { Notification } from "../models/notification.model.js";
+import { canAccessProject } from "../utils/access.js";
 
 export const getAllMembers = async (req, res) => {
   const users = await User.find({}).select("-password -refreshToken");
@@ -31,6 +32,10 @@ export const inviteMember = async (req, res) => {
 
     // If a projectId is supplied, add them directly to the project
     if (projectId) {
+      if (!(await canAccessProject(req.user, projectId))) {
+        return res.status(403).json({ message: "You do not have access to this project" });
+      }
+
       const project = await Project.findById(projectId);
       if (!project) return res.status(404).json({ message: "Project not found" });
 

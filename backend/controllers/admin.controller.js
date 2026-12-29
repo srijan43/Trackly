@@ -1,15 +1,7 @@
 import { User } from "../models/user.model.js";
 import { Project } from "../models/project.model.js";
 import { Task } from "../models/task.model.js";
-
-// In-memory global settings (resets on server restart; swap for a DB model for persistence)
-let globalSettingsStore = {
-  maintenanceMode: false,
-  allowNewRegistrations: true,
-  requireEmailVerification: false,
-  maxProjectsPerUser: 10,
-  systemEmail: "admin@projectly.app"
-};
+import { Settings, getSettings } from "../models/settings.model.js";
 
 export const getAllUsers = async (req, res) => {
   try {
@@ -87,15 +79,22 @@ export const getSystemLogs = async (req, res) => {
 };
 
 export const getGlobalSettings = async (req, res) => {
-  return res.status(200).json({ settings: globalSettingsStore, message: "Global settings fetched" });
+  try {
+    return res.status(200).json({ settings: await getSettings(), message: "Global settings fetched" });
+  } catch (error) {
+    return res.status(500).json({ message: error.message });
+  }
 };
 
 export const updateGlobalSettings = async (req, res) => {
   try {
-    const updates = req.body;
-    // Merge updates into the store
-    globalSettingsStore = { ...globalSettingsStore, ...updates };
-    return res.status(200).json({ settings: globalSettingsStore, message: "Global settings updated" });
+    const { _id, __v, ...updates } = req.body;
+    const settings = await Settings.findByIdAndUpdate(
+      "global",
+      { $set: updates },
+      { returnDocument: "after", upsert: true, setDefaultsOnInsert: true, runValidators: true }
+    );
+    return res.status(200).json({ settings, message: "Global settings updated" });
   } catch (error) {
     return res.status(500).json({ message: error.message });
   }

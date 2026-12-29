@@ -9,10 +9,13 @@ import {
   getAllTasks
 } from "../controllers/task.controller.js";
 import { verifyJWT } from "../utils/auth.middleware.js";
+import { checkProjectParam, checkTaskParam } from "../utils/access.js";
 
 const router = Router();
 
 router.use(verifyJWT);
+router.param("projectId", checkProjectParam);
+router.param("taskId", checkTaskParam);
 
 router.route("/").post(createTask);
 router.route("/all").get(getAllTasks);

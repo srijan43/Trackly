@@ -2,6 +2,7 @@ import { Router } from "express";
 import multer from "multer";
 import path from "path";
 import { verifyJWT } from "../utils/auth.middleware.js";
+import { checkProjectParam, checkTaskParam, checkAttachmentParam } from "../utils/access.js";
 import {
   uploadProjectAttachment, getProjectAttachments,
   deleteProjectAttachment, markProjectAttachmentViewed,
@@ -30,8 +31,11 @@ const upload = multer({ storage });
 
 const router = Router();
 router.use(verifyJWT);
+router.param("projectId", checkProjectParam);
+router.param("taskId", checkTaskParam);
+router.param("attachmentId", checkAttachmentParam);
 
-// Serve a file (inline) — no auth check needed beyond JWT
+// Serve a file (inline)
 router.get("/file/:attachmentId", serveAttachment);
 
 // ── Project attachments ──────────────────────────────────────────────────────

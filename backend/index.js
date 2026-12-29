@@ -14,6 +14,7 @@ import { Message } from "./models/message.model.js";
 import { Notification } from "./models/notification.model.js";
 import { Project } from "./models/project.model.js";
 import { Task } from "./models/task.model.js";
+import { canAccessProject, canAccessTask } from "./utils/access.js";
 
 dotenv.config({ path: "./.env" });
 
@@ -107,26 +108,41 @@ io.on("connection", (socket) => {
 
   // ── Join rooms ──────────────────────────────────────────────────────────────
 
+  // The access check is async, so a "leave" can arrive before the join finishes.
+  // requestedRooms makes sure that late join is dropped.
+  const requestedRooms = new Set();
+  const joinRoom = async (room, checkAccess) => {
+    requestedRooms.add(room);
+    try {
+      if (!(await checkAccess()) || !requestedRooms.has(room)) return;
+      socket.join(room);
+      console.log(`[Socket] ${socket.user.username} joined ${room}`);
+    } catch (err) {
+      console.error(`[Socket] join ${room} error:`, err.message);
+    }
+  };
+  const leaveRoom = (room) => {
+    requestedRooms.delete(room);
+    socket.leave(room);
+  };
+
   // Join a project chat room
-  socket.on("join:project", (projectId) => {
-    socket.join(`project:${projectId}`);
-    console.log(`[Socket] ${socket.user.username} joined project room ${projectId}`);
-  });
+  socket.on("join:project", (projectId) =>
+    joinRoom(`project:${projectId}`, () => canAccessProject(socket.user, projectId)));
 
   // Join a task chat room
-  socket.on("join:task", (taskId) => {
-    socket.join(`task:${taskId}`);
-    console.log(`[Socket] ${socket.user.username} joined task room ${taskId}`);
-  });
+  socket.on("join:task", (taskId) =>
+    joinRoom(`task:${taskId}`, () => canAccessTask(socket.user, taskId)));
 
   // Leave rooms
-  socket.on("leave:project", (projectId) => socket.leave(`project:${projectId}`));
-  socket.on("leave:task",    (taskId)    => socket.leave(`task:${taskId}`));
+  socket.on("leave:project", (projectId) => leaveRoom(`project:${projectId}`));
+  socket.on("leave:task",    (taskId)    => leaveRoom(`task:${taskId}`));
 
   // ── Project chat message ────────────────────────────────────────────────────
   socket.on("chat:project", async ({ projectId, text }) => {
     if (!text?.trim()) return;
     try {
+      if (!(await canAccessProject(socket.user, projectId))) return;
       const msg = await Message.create({
         sender:  socket.user._id,
         project: projectId,
@@ -174,6 +190,7 @@ io.on("connection", (socket) => {
   socket.on("chat:task", async ({ taskId, text }) => {
     if (!text?.trim()) return;
     try {
+      if (!(await canAccessTask(socket.user, taskId))) return;
       const msg = await Message.create({
         sender: socket.user._id,
         task:   taskId,
@@ -218,6 +235,7 @@ io.on("connection", (socket) => {
 
   // ── Typing indicators ───────────────────────────────────────────────────────
   socket.on("typing:project", ({ projectId, isTyping }) => {
+    if (!socket.rooms.has(`project:${projectId}`)) return;
     socket.to(`project:${projectId}`).emit("typing:project", {
       userId,
       username: socket.user.username,
@@ -226,6 +244,7 @@ io.on("connection", (socket) => {
   });
 
   socket.on("typing:task", ({ taskId, isTyping }) => {
+    if (!socket.rooms.has(`task:${taskId}`)) return;
     socket.to(`task:${taskId}`).emit("typing:task", {
       userId,
       username: socket.user.username,
@@ -260,6 +279,18 @@ app.locals.notifyUser = async (recipientId, notificationData) => {
 // ─── Helper: broadcast an event to all members of a project room ──────────────
 app.locals.emitToProject = (projectId, event, data) => {
   io.to(`project:${projectId}`).emit(event, data);
+};
+
+// ─── Helper: drop a removed member's open sockets from the project's rooms ─────
+app.locals.revokeProjectAccess = async (userId, projectId) => {
+  const sockets = [...(onlineUsers.get(userId.toString()) || [])]
+    .map((sid) => io.sockets.sockets.get(sid))
+    .filter(Boolean);
+  if (!sockets.length || (await canAccessProject(sockets[0].user, projectId))) return;
+
+  const taskIds = await Task.find({ project: projectId }).distinct("_id");
+  const rooms = [`project:${projectId}`, ...taskIds.map((id) => `task:${id}`)];
+  sockets.forEach((s) => rooms.forEach((room) => s.leave(room)));
 };
 
 // ─── Start ────────────────────────────────────────────────────────────────────

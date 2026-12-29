@@ -1,12 +1,22 @@
 import { Task } from "../models/task.model.js";
 import { Project } from "../models/project.model.js";
 import { Notification } from "../models/notification.model.js";
+import { canAccessProject } from "../utils/access.js";
+
+const EDITABLE_FIELDS = ["title", "description", "priority", "status", "dueDate", "assignees", "project", "columnId"];
+
+const getUserProjectIds = (userId) =>
+  Project.find({ $or: [{ owner: userId }, { members: userId }] }).distinct("_id");
 
 export const createTask = async (req, res) => {
   const { title, description, priority, status, dueDate, assignees, project, columnId } = req.body;
 
   if (!title || !project) {
     return res.status(400).json({ message: "Title and project are required" });
+  }
+
+  if (!(await canAccessProject(req.user, project))) {
+    return res.status(403).json({ message: "You do not have access to this project" });
   }
 
   const task = await Task.create({
@@ -66,7 +76,14 @@ export const getProjectTasks = async (req, res) => {
 
 export const updateTask = async (req, res) => {
   const { taskId } = req.params;
-  const updateData = req.body;
+  const updateData = Object.fromEntries(
+    EDITABLE_FIELDS.filter((field) => req.body?.[field] !== undefined).map((field) => [field, req.body[field]])
+  );
+
+  // Moving a task needs access to the target project too
+  if (updateData.project !== undefined && !(await canAccessProject(req.user, updateData.project))) {
+    return res.status(403).json({ message: "You do not have access to this project" });
+  }
 
   const task = await Task.findByIdAndUpdate(taskId, updateData, { new: true });
 
@@ -132,18 +149,18 @@ export const updateTaskStatus = async (req, res) => {
 };
 
 export const getAssignedTasks = async (req, res) => {
-  const tasks = await Task.find({ assignees: req.user._id }).populate("project", "name");
+  const filter = { assignees: req.user._id };
+  // A removed member can still be listed as an assignee
+  if (req.user.role !== "Admin") filter.project = { $in: await getUserProjectIds(req.user._id) };
+
+  const tasks = await Task.find(filter).populate("project", "name");
   return res.status(200).json({ tasks, message: "Assigned tasks fetched successfully" });
 };
 
 export const getAllTasks = async (req, res) => {
   try {
     // Find all projects where the user is an owner or member
-    const userProjects = await Project.find({
-      $or: [{ owner: req.user._id }, { members: req.user._id }],
-    }).select("_id");
-
-    const projectIds = userProjects.map((p) => p._id);
+    const projectIds = await getUserProjectIds(req.user._id);
 
     const tasks = await Task.find({ project: { $in: projectIds } })
       .populate("project", "name")

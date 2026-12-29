@@ -1,4 +1,5 @@
 import { User } from "../models/user.model.js";
+import { getSettings } from "../models/settings.model.js";
 
 const generateAccessAndRefereshTokens = async (userId) => {
   try {
@@ -21,6 +22,10 @@ export const registerUser = async (req, res) => {
 
     if (!username || !email || !password) {
       return res.status(400).json({ message: "Username, email, and password are required" });
+    }
+
+    if (!(await getSettings()).allowNewRegistrations) {
+      return res.status(403).json({ message: "New registrations are currently disabled" });
     }
 
     const existingUser = await User.findOne({
